@@ -1,12 +1,12 @@
 # 🎬 Movie Recommender System
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://your-app-name.streamlit.app)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://moviesrecomendationsystem-ddg9df7bgxuqriqxubsdqg.streamlit.app)
 
 An AI-powered Movie Recommender System built with **Streamlit**, **scikit-learn**, and **Sentence Transformers**. Get 5 personalized movie recommendations instantly based on your selection!
 
 ## 🚀 Live Demo
 
-👉 **[Open the App](https://your-app-name.streamlit.app)** ← *(update this after deploying)*
+👉 **[Open the App](https://moviesrecomendationsystem-ddg9df7bgxuqriqxubsdqg.streamlit.app)** 🎬 Live!
 
 ## ✨ Features
 
