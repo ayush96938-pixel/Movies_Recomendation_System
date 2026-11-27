@@ -1,8 +1,40 @@
 import pickle
+import os
 import streamlit as st
 import requests
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+# ── Auto-download data files from HuggingFace if missing ──────────────────────
+HF_BASE = "https://huggingface.co/spaces/junaid17/Movies_Recomendation_system/resolve/main"
+DATA_FILES = {
+    "movie_list.pkl": f"{HF_BASE}/movie_list.pkl",
+    "similarity.pkl": f"{HF_BASE}/similarity.pkl",
+}
+
+def _download_file(filename: str, url: str) -> None:
+    """Stream-download a file from HuggingFace into the working directory."""
+    with requests.get(url, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        with open(filename, "wb") as f:
+            for chunk in r.iter_content(chunk_size=8192):
+                f.write(chunk)
+
+def ensure_data_files() -> None:
+    """Download missing data files from HuggingFace before the app starts."""
+    missing = [name for name in DATA_FILES if not os.path.exists(name)]
+    if not missing:
+        return
+    with st.spinner(f"⏬ Downloading data files ({', '.join(missing)}) from HuggingFace — first load only…"):
+        for name in missing:
+            try:
+                _download_file(name, DATA_FILES[name])
+            except Exception as e:
+                st.error(f"❌ Failed to download `{name}`: {e}")
+                st.stop()
+
+ensure_data_files()
+# ──────────────────────────────────────────────────────────────────────────────
 
 # Page configuration
 st.set_page_config(
