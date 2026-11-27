@@ -7,9 +7,11 @@ import pandas as pd
 import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 import time
+
+import db
+import auth
 
 # ── Config ────────────────────────────────────────────────────────────────────
 TMDB_API_KEY = "8265bd1679663a7ea12ac168da84d2e8"
@@ -34,7 +36,6 @@ st.set_page_config(
 # ── CSS ───────────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-/* ── Global ── */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 html, body, [class*="css"] {
@@ -46,17 +47,15 @@ html, body, [class*="css"] {
 }
 .block-container { padding: 1.5rem 2rem 3rem 2rem !important; max-width: 1400px; }
 
-/* ── Hide default streamlit chrome ── */
 #MainMenu, footer, header { visibility: hidden; }
 
-/* ── Header ── */
 .site-header {
     background: linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%);
     border: 1px solid rgba(102,126,234,0.3);
     backdrop-filter: blur(20px);
     border-radius: 20px;
-    padding: 1.5rem 2.5rem;
-    margin-bottom: 1.5rem;
+    padding: 1.4rem 2rem;
+    margin-bottom: 1.2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -79,10 +78,20 @@ html, body, [class*="css"] {
     padding: 0.5rem 1.2rem;
     color: #f093fb;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.admin-pill {
+    background: linear-gradient(135deg, #f7971e, #ffd200);
+    color: #000;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
 }
 
-/* ── Tabs ── */
 .stTabs [data-baseweb="tab-list"] {
     background: rgba(255,255,255,0.03);
     border-radius: 15px;
@@ -103,8 +112,6 @@ html, body, [class*="css"] {
 }
 .stTabs [data-baseweb="tab-panel"] { padding-top: 1.5rem; }
 
-/* ── Movie cards ── */
-.movie-grid { display: flex; flex-wrap: wrap; gap: 1.2rem; }
 .movie-card {
     background: rgba(255,255,255,0.05);
     border: 1px solid rgba(255,255,255,0.08);
@@ -170,7 +177,6 @@ html, body, [class*="css"] {
     margin: 1px;
 }
 
-/* ── Buttons ── */
 .stButton > button {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white !important;
@@ -187,7 +193,6 @@ html, body, [class*="css"] {
     box-shadow: 0 8px 25px rgba(102,126,234,0.5) !important;
 }
 
-/* ── Inputs ── */
 .stSelectbox > div > div,
 .stMultiSelect > div > div,
 .stSlider > div {
@@ -203,14 +208,8 @@ html, body, [class*="css"] {
     border-radius: 10px !important;
     color: #e0e0e0 !important;
 }
-.stTextInput > div > div > input:focus,
-.stTextArea > div > div > textarea:focus {
-    border-color: #667eea !important;
-    box-shadow: 0 0 0 2px rgba(102,126,234,0.3) !important;
-}
 label { color: #bbb !important; }
 
-/* ── Section headers ── */
 .section-header {
     color: #e0e0e0;
     font-size: 1.3rem;
@@ -228,7 +227,6 @@ label { color: #bbb !important; }
     margin-left: 0.5rem;
 }
 
-/* ── Stats cards ── */
 .stat-card {
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.08);
@@ -247,7 +245,6 @@ label { color: #bbb !important; }
 }
 .stat-label { color: #888; font-size: 0.8rem; margin-top: 0.3rem; }
 
-/* ── History items ── */
 .history-item {
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.08);
@@ -255,17 +252,11 @@ label { color: #bbb !important; }
     border-radius: 12px;
     padding: 1rem 1.2rem;
     margin-bottom: 0.8rem;
-    transition: all 0.3s ease;
-}
-.history-item:hover {
-    background: rgba(102,126,234,0.08);
-    border-left-color: #f093fb;
 }
 .history-time { color: #666; font-size: 0.75rem; margin-bottom: 0.4rem; }
 .history-query { color: #e0e0e0; font-weight: 600; font-size: 1rem; }
 .history-results { color: #888; font-size: 0.8rem; margin-top: 0.3rem; }
 
-/* ── Profile card ── */
 .profile-card {
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.1);
@@ -279,7 +270,6 @@ label { color: #bbb !important; }
 .profile-username { color: #667eea; font-size: 0.9rem; margin-bottom: 0.5rem; }
 .profile-bio { color: #888; font-size: 0.9rem; }
 
-/* ── Empty state ── */
 .empty-state {
     text-align: center;
     padding: 4rem 2rem;
@@ -289,7 +279,6 @@ label { color: #bbb !important; }
 .empty-state .msg { font-size: 1.1rem; color: #666; }
 .empty-state .hint { font-size: 0.85rem; color: #444; margin-top: 0.5rem; }
 
-/* ── Filter panel ── */
 .filter-panel {
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.08);
@@ -298,44 +287,24 @@ label { color: #bbb !important; }
     margin-bottom: 1.5rem;
 }
 
-/* ── Divider ── */
 hr { border-color: rgba(255,255,255,0.08) !important; }
-
-/* ── Spinner ── */
-.stSpinner > div { border-top-color: #667eea !important; }
-
-/* ── Success / error ── */
-.stSuccess { background: rgba(0,210,100,0.1) !important; border-color: rgba(0,210,100,0.3) !important; }
-.stError   { background: rgba(255,80,80,0.1) !important; border-color: rgba(255,80,80,0.3) !important; }
-.stInfo    { background: rgba(102,126,234,0.1) !important; border-color: rgba(102,126,234,0.3) !important; }
-
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
-::-webkit-scrollbar-thumb { background: rgba(102,126,234,0.4); border-radius: 10px; }
 </style>
 """, unsafe_allow_html=True)
 
-# ── Session state ─────────────────────────────────────────────────────────────
-def _init():
-    defaults = {
-        "user": {
-            "name":    "Ayush Singh",
-            "username": "ayush96938",
-            "bio":     "Movie enthusiast & tech lover 🎬",
-            "avatar":  "🎭",
-            "joined":  datetime.now().strftime("%B %Y"),
-            "fav_genres": [],
-        },
-        "favorites": {},   # str(movie_id) -> dict
-        "history":   [],   # list of dicts
-        "rec_count": 0,
-    }
-    for k, v in defaults.items():
-        if k not in st.session_state:
-            st.session_state[k] = v
+# ── Initialize DB & Auth ──────────────────────────────────────────────────────
+db.init_db()
 
-_init()
+if "auth_user_email" not in st.session_state:
+    callback_user = auth.handle_google_callback()
+    if callback_user:
+        st.session_state["auth_user_email"] = callback_user["email"]
+
+current_email = st.session_state.get("auth_user_email")
+user = db.get_user(current_email) if current_email else None
+
+if not user:
+    auth.render_login_screen()
+    st.stop()
 
 # ── Data pipeline ─────────────────────────────────────────────────────────────
 @st.cache_data(show_spinner=False)
@@ -346,6 +315,7 @@ def _genre_map():
         return {g["id"]: g["name"] for g in r.json().get("genres", [])}
     except Exception:
         return {}
+
 
 @st.cache_data(show_spinner=False)
 def load_data():
@@ -389,15 +359,13 @@ def load_data():
     all_genres = sorted({g for genres in df["genres"] for g in genres if g})
     return df, sim, gmap, all_genres
 
+
 # ── Helpers ───────────────────────────────────────────────────────────────────
 def poster_url(path, size="w342"):
     if path:
         return f"https://image.tmdb.org/t/p/{size}{path}"
     return "https://placehold.co/342x513/1a1a2e/667eea?text=🎬"
 
-def stars(rating):
-    filled = int(round(rating / 2))
-    return "★" * filled + "☆" * (5 - filled)
 
 def recommend(title, df, sim, genres_f=None, year_f=None,
               min_rating=0.0, lang_f=None, n=5):
@@ -420,19 +388,20 @@ def recommend(title, df, sim, genres_f=None, year_f=None,
         if lang_f and lang_f != "Any" and row["language"] != LANG_OPTIONS.get(lang_f):
             continue
         out.append({
-            "title":     row["title"],
-            "movie_id":  row["movie_id"],
+            "title":      row["title"],
+            "movie_id":   row["movie_id"],
             "poster_url": poster_url(row["poster_path"]),
-            "rating":    row["rating"],
-            "year":      row["year"],
-            "genres":    row["genres"],
-            "score":     round(score * 100, 1),
-            "overview":  row["overview"],
-            "language":  row["language"],
+            "rating":     row["rating"],
+            "year":       row["year"],
+            "genres":     row["genres"],
+            "score":      round(score * 100, 1),
+            "overview":   row["overview"],
+            "language":   row["language"],
         })
         if len(out) >= n:
             break
     return out
+
 
 def movie_card_html(m, show_score=True):
     genre_chips = "".join(f'<span class="genre-chip">{g}</span>' for g in m.get("genres", [])[:3])
@@ -450,7 +419,8 @@ def movie_card_html(m, show_score=True):
         </div>
     </div>"""
 
-def render_results_grid(results, cols_count=5, show_fav_btn=True):
+
+def render_results_grid(results, user_email: str, user_favs: dict, cols_count=5, show_fav_btn=True, key_prefix="grid"):
     if not results:
         st.markdown("""<div class="empty-state"><div class="icon">🔍</div>
         <div class="msg">No movies matched your filters.</div>
@@ -463,28 +433,45 @@ def render_results_grid(results, cols_count=5, show_fav_btn=True):
         with cols[idx % cols_count]:
             st.markdown(movie_card_html(m), unsafe_allow_html=True)
             if show_fav_btn:
-                is_fav = str(m["movie_id"]) in st.session_state.favorites
+                mid = str(m["movie_id"])
+                is_fav = mid in user_favs
                 label  = "❤️ Saved" if is_fav else "🤍 Save"
-                if st.button(label, key=f"fav_{m['movie_id']}_{idx}_{time.time_ns()}",
-                             use_container_width=True):
-                    mid = str(m["movie_id"])
+                if st.button(label, key=f"{key_prefix}_fav_{mid}_{idx}", use_container_width=True):
                     if is_fav:
-                        st.session_state.favorites.pop(mid, None)
+                        db.remove_from_watchlist(user_email, mid)
                     else:
-                        st.session_state.favorites[mid] = {**m, "added_at": datetime.now().strftime("%d %b %Y, %H:%M")}
+                        db.add_to_watchlist(user_email, m)
                     st.rerun()
 
+
 # ── Site header ───────────────────────────────────────────────────────────────
-user = st.session_state.user
-st.markdown(f"""
-<div class="site-header">
-  <div>
-    <h1>{user['avatar']} CineMatch</h1>
-    <div class="subtitle">AI-powered movie recommendations · Built by <strong style="color:#667eea">Ayush Singh</strong></div>
-  </div>
-  <div class="welcome-badge">👋 Welcome back, {user['name'].split()[0]}!</div>
-</div>
-""", unsafe_allow_html=True)
+user_favs = db.get_watchlist(user["email"])
+user_hist = db.get_history(user["email"])
+
+admin_badge = '<span class="admin-pill">🛡️ ADMIN</span>' if user["role"] == "admin" else ""
+avatar_html = (
+    f'<img src="{user["picture_url"]}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;">'
+    if user.get("picture_url")
+    else user["avatar"]
+)
+
+h_left, h_right = st.columns([5, 1])
+with h_left:
+    st.markdown(f"""
+    <div class="site-header">
+      <div>
+        <h1>{user['avatar']} CineMatch</h1>
+        <div class="subtitle">AI-powered movie recommendations · Built by <strong style="color:#667eea">Ayush Singh</strong></div>
+      </div>
+      <div class="welcome-badge">{avatar_html} {user['name'].split()[0]} {admin_badge}</div>
+    </div>
+    """, unsafe_allow_html=True)
+with h_right:
+    st.markdown("<br>", unsafe_allow_html=True)
+    if st.button("🚪 Sign Out", use_container_width=True):
+        st.session_state.pop("auth_user_email", None)
+        st.query_params.clear()
+        st.rerun()
 
 # ── Load data ─────────────────────────────────────────────────────────────────
 with st.spinner("🎬 Loading movie database — first visit takes ~30s…"):
@@ -501,17 +488,20 @@ with c1:
 with c2:
     st.markdown(f'<div class="stat-card"><div class="stat-number">{len(all_genres)}</div><div class="stat-label">Genres Available</div></div>', unsafe_allow_html=True)
 with c3:
-    st.markdown(f'<div class="stat-card"><div class="stat-number">{st.session_state.rec_count}</div><div class="stat-label">Recommendations Made</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="stat-card"><div class="stat-number">{len(user_hist)}</div><div class="stat-label">Your Searches</div></div>', unsafe_allow_html=True)
 with c4:
-    st.markdown(f'<div class="stat-card"><div class="stat-number">{len(st.session_state.favorites)}</div><div class="stat-label">Saved Favourites</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="stat-card"><div class="stat-number">{len(user_favs)}</div><div class="stat-label">Your Watchlist</div></div>', unsafe_allow_html=True)
 
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ── Tabs ──────────────────────────────────────────────────────────────────────
-tab_discover, tab_search, tab_favs, tab_history, tab_profile = st.tabs([
-    "🎬 Discover", "🔍 Multi-Search", "❤️ Favorites",
-    "🕐 History", "👤 Profile"
-])
+tab_labels = ["🎬 Discover", "🔍 Multi-Search", "❤️ Favorites", "🕐 History", "👤 Profile"]
+if user["role"] == "admin":
+    tab_labels.append("🛡️ Admin Panel")
+
+tabs = st.tabs(tab_labels)
+tab_discover, tab_search, tab_favs, tab_history, tab_profile = tabs[:5]
+tab_admin = tabs[5] if user["role"] == "admin" else None
 
 # ════════════════════════════════════════════════════════════════════════════
 # TAB 1 — DISCOVER
@@ -525,10 +515,8 @@ with tab_discover:
                                 label_visibility="collapsed",
                                 placeholder="🔍 Type or select a movie…")
     with col_btn:
-        st.markdown("<br>", unsafe_allow_html=True)
         go = st.button("🎯 Recommend", use_container_width=True)
 
-    # Quick-filter row
     with st.expander("⚙️ Quick Filters (optional)", expanded=False):
         qf1, qf2, qf3 = st.columns(3)
         with qf1:
@@ -546,26 +534,30 @@ with tab_discover:
                 min_rating=q_rating,
                 n=q_n,
             )
-            st.session_state.rec_count += 1
-            st.session_state.history.insert(0, {
-                "query":     selected,
-                "filters":   {"genres": q_genres, "min_rating": q_rating},
-                "results":   [r["title"] for r in results],
-                "timestamp": datetime.now().strftime("%d %b %Y, %H:%M"),
-            })
+            db.add_history(
+                user["email"],
+                selected,
+                {"genres": q_genres, "min_rating": q_rating},
+                [r["title"] for r in results],
+            )
+            st.session_state["last_discover_results"] = results
+            st.session_state["last_discover_query"] = selected
 
-        st.markdown(f'<div class="section-header">🎯 Recommended for "{selected}"</div>', unsafe_allow_html=True)
-        render_results_grid(results, cols_count=min(len(results), 5) or 5)
+    if st.session_state.get("last_discover_results"):
+        q_lbl = st.session_state.get("last_discover_query", "")
+        st.markdown(f'<div class="section-header">🎯 Recommended for "{q_lbl}"</div>', unsafe_allow_html=True)
+        res = st.session_state["last_discover_results"]
+        render_results_grid(res, user["email"], user_favs, cols_count=min(len(res), 5) or 5, key_prefix="disc")
 
-    # Trending now
     st.markdown('<div class="section-header">🔥 Trending Now</div>', unsafe_allow_html=True)
     trending = df.nlargest(10, "popularity").to_dict("records")
     trending_movies = [{
         "title": r["title"], "movie_id": r["movie_id"],
         "poster_url": poster_url(r["poster_path"]), "rating": r["rating"],
-        "year": r["year"], "genres": r["genres"], "score": None, "overview": r["overview"],
+        "year": r["year"], "genres": r["genres"], "score": None,
+        "overview": r["overview"], "language": r["language"],
     } for r in trending]
-    render_results_grid(trending_movies, cols_count=5)
+    render_results_grid(trending_movies, user["email"], user_favs, cols_count=5, key_prefix="trend")
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -575,15 +567,12 @@ with tab_search:
     st.markdown('<div class="section-header">🔍 Advanced Multi-Parameter Search</div>', unsafe_allow_html=True)
     st.caption("Combine multiple filters to find the perfect movie recommendations.")
 
-    # Filter panel
     st.markdown('<div class="filter-panel">', unsafe_allow_html=True)
     r1c1, r1c2 = st.columns([2, 2])
     with r1c1:
-        ms_movie = st.selectbox("Base Movie", df["title"].sort_values().values,
-                                key="ms_movie", label_visibility="visible")
+        ms_movie = st.selectbox("Base Movie", df["title"].sort_values().values, key="ms_movie")
     with r1c2:
-        ms_genres = st.multiselect("Required Genres (match any)",
-                                   all_genres, key="ms_genres",
+        ms_genres = st.multiselect("Required Genres (match any)", all_genres, key="ms_genres",
                                    placeholder="Leave empty for all genres")
 
     r2c1, r2c2, r2c3, r2c4 = st.columns(4)
@@ -597,7 +586,7 @@ with tab_search:
         ms_n = st.select_slider("# Results", [5, 10, 15, 20], value=10, key="ms_n")
     st.markdown('</div>', unsafe_allow_html=True)
 
-    ms_go = st.button("🚀 Search with All Filters", use_container_width=False, key="ms_go")
+    ms_go = st.button("🚀 Search with All Filters", key="ms_go")
 
     if ms_go:
         with st.spinner("🔍 Applying multi-parameter search…"):
@@ -609,18 +598,15 @@ with tab_search:
                 lang_f=ms_lang,
                 n=ms_n,
             )
-            st.session_state.rec_count += 1
-            st.session_state.history.insert(0, {
-                "query": ms_movie,
-                "filters": {
-                    "genres": ms_genres, "year": ms_year,
-                    "min_rating": ms_rating, "language": ms_lang,
-                },
-                "results":   [r["title"] for r in ms_results],
-                "timestamp": datetime.now().strftime("%d %b %Y, %H:%M"),
-            })
+            db.add_history(
+                user["email"],
+                ms_movie,
+                {"genres": ms_genres, "year": ms_year, "min_rating": ms_rating, "language": ms_lang},
+                [r["title"] for r in ms_results],
+            )
+            st.session_state["last_ms_results"] = ms_results
+            st.session_state["last_ms_query"] = ms_movie
 
-        # Active filters summary
         active = []
         if ms_genres: active.append(f"🎭 Genres: {', '.join(ms_genres)}")
         active.append(f"📅 Year: {ms_year[0]}–{ms_year[1]}")
@@ -628,23 +614,14 @@ with tab_search:
         if ms_lang != "Any": active.append(f"🌍 Language: {ms_lang}")
         st.info("  ·  ".join(active))
 
-        st.markdown(f'<div class="section-header">🎯 {len(ms_results)} Results for "{ms_movie}"</div>',
-                    unsafe_allow_html=True)
-
-        if ms_results:
-            # Show full detail for multi-search results
-            for i in range(0, len(ms_results), 5):
-                chunk = ms_results[i:i+5]
-                render_results_grid(chunk, cols_count=len(chunk))
-        else:
-            st.markdown("""<div class="empty-state">
-                <div class="icon">🎭</div>
-                <div class="msg">No movies matched all your filters.</div>
-                <div class="hint">Try widening the year range, lowering min rating, or removing genre filters.</div>
-            </div>""", unsafe_allow_html=True)
-
+    if st.session_state.get("last_ms_results") is not None:
+        ms_results = st.session_state["last_ms_results"]
+        ms_q = st.session_state.get("last_ms_query", "")
+        st.markdown(f'<div class="section-header">🎯 {len(ms_results)} Results for "{ms_q}"</div>', unsafe_allow_html=True)
+        for i in range(0, len(ms_results), 5):
+            chunk = ms_results[i:i+5]
+            render_results_grid(chunk, user["email"], user_favs, cols_count=len(chunk), key_prefix=f"ms_{i}")
     else:
-        # Browse by genre
         st.markdown('<div class="section-header">🎭 Browse by Genre</div>', unsafe_allow_html=True)
         browse_genre = st.selectbox("Pick a genre to browse", all_genres, key="browse_genre",
                                     label_visibility="collapsed")
@@ -652,43 +629,38 @@ with tab_search:
         browse_list = [{
             "title": r["title"], "movie_id": r["movie_id"],
             "poster_url": poster_url(r["poster_path"]), "rating": r["rating"],
-            "year": r["year"], "genres": r["genres"], "score": None, "overview": r["overview"],
+            "year": r["year"], "genres": r["genres"], "score": None,
+            "overview": r["overview"], "language": r["language"],
         } for r in genre_movies_df.to_dict("records")]
-        if browse_list:
-            render_results_grid(browse_list, cols_count=5)
-        else:
-            st.info("No movies found for this genre in the current dataset.")
+        render_results_grid(browse_list, user["email"], user_favs, cols_count=5, key_prefix="browse")
 
 
 # ════════════════════════════════════════════════════════════════════════════
-# TAB 3 — FAVORITES
+# TAB 3 — FAVORITES / WATCHLIST
 # ════════════════════════════════════════════════════════════════════════════
 with tab_favs:
-    favs = st.session_state.favorites
-    st.markdown(f'<div class="section-header">❤️ Your Saved Movies ({len(favs)})</div>',
+    st.markdown(f'<div class="section-header">❤️ Your Watchlist ({len(user_favs)})</div>',
                 unsafe_allow_html=True)
 
-    if not favs:
+    if not user_favs:
         st.markdown("""<div class="empty-state">
             <div class="icon">🤍</div>
-            <div class="msg">No saved movies yet.</div>
-            <div class="hint">Hit the 🤍 button on any movie card to save it here.</div>
+            <div class="msg">Your watchlist is empty.</div>
+            <div class="hint">Hit the 🤍 Save button on any movie card to add it here.</div>
         </div>""", unsafe_allow_html=True)
     else:
-        # Clear all button
-        if st.button("🗑️ Clear All Favorites", key="clear_favs"):
-            st.session_state.favorites = {}
+        if st.button("🗑️ Clear Watchlist", key="clear_favs"):
+            db.clear_watchlist(user["email"])
             st.rerun()
 
-        fav_list = list(favs.values())
+        fav_list = list(user_favs.values())
         cols = st.columns(5)
         for idx, m in enumerate(fav_list):
             with cols[idx % 5]:
                 st.markdown(movie_card_html(m, show_score=False), unsafe_allow_html=True)
                 st.caption(f"Saved: {m.get('added_at', '—')}")
-                if st.button("🗑️ Remove", key=f"del_fav_{m['movie_id']}_{idx}",
-                             use_container_width=True):
-                    st.session_state.favorites.pop(str(m["movie_id"]), None)
+                if st.button("🗑️ Remove", key=f"del_fav_{m['movie_id']}_{idx}", use_container_width=True):
+                    db.remove_from_watchlist(user["email"], str(m["movie_id"]))
                     st.rerun()
 
 
@@ -696,24 +668,23 @@ with tab_favs:
 # TAB 4 — HISTORY
 # ════════════════════════════════════════════════════════════════════════════
 with tab_history:
-    history = st.session_state.history
-    st.markdown(f'<div class="section-header">🕐 Recommendation History ({len(history)} searches)</div>',
+    st.markdown(f'<div class="section-header">🕐 Recommendation History ({len(user_hist)} searches)</div>',
                 unsafe_allow_html=True)
 
-    if not history:
+    if not user_hist:
         st.markdown("""<div class="empty-state">
             <div class="icon">🕐</div>
             <div class="msg">No searches yet.</div>
             <div class="hint">Your recommendation history will appear here.</div>
         </div>""", unsafe_allow_html=True)
     else:
-        hcol1, hcol2 = st.columns([5, 1])
+        _, hcol2 = st.columns([5, 1])
         with hcol2:
             if st.button("🗑️ Clear History", key="clear_hist"):
-                st.session_state.history = []
+                db.clear_history(user["email"])
                 st.rerun()
 
-        for entry in history:
+        for entry in user_hist:
             filters_summary = []
             f = entry.get("filters", {})
             if f.get("genres"):      filters_summary.append(f"🎭 {', '.join(f['genres'])}")
@@ -749,68 +720,182 @@ with tab_profile:
     left, right = st.columns([1, 2])
 
     with left:
-        u = st.session_state.user
+        pic = (
+            f'<img src="{user["picture_url"]}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:0.5rem;">'
+            if user.get("picture_url")
+            else f'<div class="profile-avatar">{user["avatar"]}</div>'
+        )
         st.markdown(f"""
         <div class="profile-card">
-            <div class="profile-avatar">{u['avatar']}</div>
-            <div class="profile-name">{u['name']}</div>
-            <div class="profile-username">@{u['username']}</div>
-            <div class="profile-bio">{u['bio']}</div>
-            <hr style="margin:1rem 0; border-color:rgba(255,255,255,0.1)">
-            <div style="color:#888;font-size:0.8rem">Member since {u['joined']}</div>
+            {pic}
+            <div class="profile-name">{user['name']}</div>
+            <div class="profile-username">@{user['username']} · {user['email']}</div>
+            <div class="profile-bio">{user['bio']}</div>
+            <hr style="margin:1rem 0;">
+            <div style="color:#888;font-size:0.8rem">
+                Auth: <strong>{user['auth_provider'].title()}</strong> · Role: <strong>{user['role'].upper()}</strong><br>
+                Member since {user['created_at']} · Logins: {user['login_count']}
+            </div>
         </div>""", unsafe_allow_html=True)
 
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="stat-card"><div class="stat-number">{st.session_state.rec_count}</div><div class="stat-label">Total Recommendations</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="stat-card"><div class="stat-number">{len(user_favs)}</div><div class="stat-label">Saved Watchlist</div></div>', unsafe_allow_html=True)
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="stat-card"><div class="stat-number">{len(st.session_state.favorites)}</div><div class="stat-label">Saved Favorites</div></div>', unsafe_allow_html=True)
-        st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown(f'<div class="stat-card"><div class="stat-number">{len(st.session_state.history)}</div><div class="stat-label">Searches Made</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="stat-card"><div class="stat-number">{len(user_hist)}</div><div class="stat-label">Searches Made</div></div>', unsafe_allow_html=True)
 
     with right:
         st.markdown("#### ✏️ Edit Profile")
         with st.form("profile_form"):
-            new_name    = st.text_input("Full Name",     value=u["name"])
-            new_username = st.text_input("Username",     value=u["username"])
-            new_bio     = st.text_area("Bio",            value=u["bio"], height=80)
-            new_avatar  = st.selectbox("Avatar Emoji",   AVATAR_OPTIONS,
-                                       index=AVATAR_OPTIONS.index(u["avatar"])
-                                       if u["avatar"] in AVATAR_OPTIONS else 0)
-            new_fav_genres = st.multiselect("Favourite Genres",
-                                            all_genres,
-                                            default=u.get("fav_genres", []))
+            new_name       = st.text_input("Full Name", value=user["name"])
+            new_username   = st.text_input("Username",  value=user["username"])
+            new_bio        = st.text_area("Bio",        value=user["bio"], height=80)
+            new_avatar     = st.selectbox("Avatar Emoji", AVATAR_OPTIONS,
+                                          index=AVATAR_OPTIONS.index(user["avatar"])
+                                          if user["avatar"] in AVATAR_OPTIONS else 0)
+            new_fav_genres = st.multiselect("Favourite Genres", all_genres,
+                                            default=[g for g in user.get("fav_genres", []) if g in all_genres])
 
-            saved = st.form_submit_button("💾 Save Changes", use_container_width=True)
-            if saved:
-                st.session_state.user.update({
-                    "name":       new_name or u["name"],
-                    "username":   new_username or u["username"],
-                    "bio":        new_bio,
-                    "avatar":     new_avatar,
-                    "fav_genres": new_fav_genres,
-                })
+            if st.form_submit_button("💾 Save Changes", use_container_width=True):
+                db.update_user_profile(
+                    user["email"],
+                    new_name or user["name"],
+                    new_username or user["username"],
+                    new_bio,
+                    new_avatar,
+                    new_fav_genres,
+                )
                 st.success("✅ Profile updated successfully!")
                 st.rerun()
 
-        # Favourite genres quick-view
-        if u.get("fav_genres"):
+        if user.get("fav_genres"):
             st.markdown("#### 🎭 Your Favourite Genres")
             chips = "".join(f'<span class="genre-chip" style="font-size:0.85rem;padding:4px 10px">{g}</span>'
-                            for g in u["fav_genres"])
+                            for g in user["fav_genres"])
             st.markdown(f'<div style="margin-top:0.5rem">{chips}</div>', unsafe_allow_html=True)
 
             st.markdown("<br>", unsafe_allow_html=True)
             st.markdown("#### 🎬 Top Picks for Your Genres")
             fav_genre_df = df[df["genres"].apply(
-                lambda gs: any(g in gs for g in u["fav_genres"])
+                lambda gs: any(g in gs for g in user["fav_genres"])
             )].nlargest(5, "rating")
             if not fav_genre_df.empty:
                 pick_list = [{
                     "title": r["title"], "movie_id": r["movie_id"],
                     "poster_url": poster_url(r["poster_path"]), "rating": r["rating"],
-                    "year": r["year"], "genres": r["genres"], "score": None, "overview": r["overview"],
+                    "year": r["year"], "genres": r["genres"], "score": None,
+                    "overview": r["overview"], "language": r["language"],
                 } for r in fav_genre_df.to_dict("records")]
-                render_results_grid(pick_list, cols_count=5)
+                render_results_grid(pick_list, user["email"], user_favs, cols_count=5, key_prefix="prof_pick")
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# TAB 6 — ADMIN PANEL (Admin Only)
+# ════════════════════════════════════════════════════════════════════════════
+if tab_admin is not None:
+    with tab_admin:
+        st.markdown('<div class="section-header">🛡️ Admin Panel — Platform Monitor</div>', unsafe_allow_html=True)
+
+        all_users = db.get_all_users()
+        all_wl    = db.get_all_watchlists()
+        all_hist  = db.get_all_history()
+
+        # Overview KPIs
+        a1, a2, a3, a4 = st.columns(4)
+        with a1:
+            st.markdown(f'<div class="stat-card"><div class="stat-number">{len(all_users)}</div><div class="stat-label">Registered Users</div></div>', unsafe_allow_html=True)
+        with a2:
+            st.markdown(f'<div class="stat-card"><div class="stat-number">{len(all_wl)}</div><div class="stat-label">Total Watchlist Items</div></div>', unsafe_allow_html=True)
+        with a3:
+            st.markdown(f'<div class="stat-card"><div class="stat-number">{len(all_hist)}</div><div class="stat-label">Total Searches</div></div>', unsafe_allow_html=True)
+        with a4:
+            unique_saved = len({w["movie_id"] for w in all_wl})
+            st.markdown(f'<div class="stat-card"><div class="stat-number">{unique_saved}</div><div class="stat-label">Unique Saved Movies</div></div>', unsafe_allow_html=True)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        # ── 1. Users Monitor ──────────────────────────────────────────────────
+        st.markdown('<div class="section-header">👥 All Available Users</div>', unsafe_allow_html=True)
+        if all_users:
+            users_df = pd.DataFrame(all_users)[
+                ["name", "email", "auth_provider", "role", "login_count", "watchlist_count", "search_count", "last_login"]
+            ]
+            st.dataframe(users_df, use_container_width=True, hide_index=True)
+
+            # User inspector & role manager
+            u_col1, u_col2 = st.columns([2, 1])
+            with u_col1:
+                inspect_email = st.selectbox(
+                    "Inspect User Watchlist & History",
+                    [u["email"] for u in all_users],
+                    key="admin_inspect_user",
+                )
+            with u_col2:
+                target_u = next((u for u in all_users if u["email"] == inspect_email), None)
+                if target_u:
+                    new_role = st.selectbox("Role", ["user", "admin"],
+                                            index=0 if target_u["role"] == "user" else 1,
+                                            key="admin_role_sel")
+                    if st.button("Update Role", key="admin_role_btn", use_container_width=True):
+                        db.set_user_role(inspect_email, new_role)
+                        st.success(f"Updated {inspect_email} role to {new_role}.")
+                        st.rerun()
+
+            if inspect_email:
+                u_wl = db.get_watchlist(inspect_email)
+                u_hi = db.get_history(inspect_email, limit=20)
+                st.caption(f"**{inspect_email}** — Watchlist: {len(u_wl)} movies | Recent Searches: {len(u_hi)}")
+                if u_wl:
+                    st.dataframe(
+                        pd.DataFrame(list(u_wl.values()))[["title", "year", "rating", "added_at"]],
+                        use_container_width=True, hide_index=True,
+                    )
+
+        # ── 2. Watchlist Monitor ──────────────────────────────────────────────
+        st.markdown('<div class="section-header">❤️ Global Watchlist Monitor</div>', unsafe_allow_html=True)
+        if all_wl:
+            wl_df = pd.DataFrame(all_wl)[["user_email", "title", "year", "rating", "added_at"]]
+            st.dataframe(wl_df, use_container_width=True, hide_index=True)
+
+            top_movies = wl_df["title"].value_counts().head(10)
+            st.markdown("#### 📊 Top Watchlisted Movies")
+            st.bar_chart(top_movies)
+        else:
+            st.info("No watchlist items saved by users yet.")
+
+        # ── 3. Global Search Activity & CSV Export ────────────────────────────
+        st.markdown('<div class="section-header">📈 Overall Search Activity & Data Export</div>', unsafe_allow_html=True)
+        if all_hist:
+            hist_df = pd.DataFrame(all_hist)[["user_email", "query", "timestamp"]]
+            st.dataframe(hist_df, use_container_width=True, hide_index=True)
+
+        exp1, exp2, exp3 = st.columns(3)
+        with exp1:
+            if all_users:
+                st.download_button(
+                    "⬇️ Export Users CSV",
+                    pd.DataFrame(all_users).to_csv(index=False).encode("utf-8"),
+                    file_name="cinematch_users.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                )
+        with exp2:
+            if all_wl:
+                st.download_button(
+                    "⬇️ Export Watchlists CSV",
+                    pd.DataFrame(all_wl).to_csv(index=False).encode("utf-8"),
+                    file_name="cinematch_watchlists.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                )
+        with exp3:
+            if all_hist:
+                st.download_button(
+                    "⬇️ Export History CSV",
+                    pd.DataFrame(all_hist).to_csv(index=False).encode("utf-8"),
+                    file_name="cinematch_history.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                )
 
 # ── Footer ────────────────────────────────────────────────────────────────────
 st.markdown("---")

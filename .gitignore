@@ -61,6 +61,8 @@ Thumbs.db
 *.log
 logs/
 
-# Secrets
+# Secrets & Database
 secrets.toml
 .streamlit/secrets.toml
+*.db
+cinematch.db
