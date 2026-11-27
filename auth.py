@@ -83,7 +83,6 @@ def get_google_auth_url() -> str:
         "redirect_uri": redirect_uri,
         "response_type": "code",
         "scope": "openid email profile",
-        "access_type": "offline",
         "prompt": "select_account",
     }
     return f"{GOOGLE_AUTH_ENDPOINT}?{urlencode(params)}"
