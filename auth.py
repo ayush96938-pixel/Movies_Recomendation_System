@@ -130,13 +130,13 @@ def render_login_screen() -> None:
     """Render the CineMatch authentication gate with Google OAuth + Quick Sign-In."""
     st.markdown(
         """
-        <div style="max-width:480px;margin:2.5rem auto 1.5rem auto;text-align:center;">
+        <div style="max-width:520px;margin:2rem auto 1.5rem auto;text-align:center;">
             <div style="font-size:3.5rem;margin-bottom:0.5rem;">🎬</div>
-            <h1 style="background:linear-gradient(135deg,#667eea,#f093fb);
+            <h1 style="background:linear-gradient(135deg,#818CF8,#C084FC,#F472B6);
                        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-                       font-size:2.4rem;font-weight:700;margin:0;">CineMatch</h1>
-            <p style="color:#aaa;font-size:0.95rem;margin-top:0.4rem;">
-                AI-Powered Movie Recommender · Built by <strong style="color:#667eea">Ayush Singh</strong>
+                       font-size:2.6rem;font-weight:800;margin:0;letter-spacing:-0.5px;">CineMatch</h1>
+            <p style="color:#CBD5E1;font-size:1rem;margin-top:0.4rem;font-weight:500;">
+                AI-Powered Movie Recommender · Built by <strong style="color:#A5B4FC">Ayush Singh</strong>
             </p>
         </div>
         """,
@@ -147,10 +147,10 @@ def render_login_screen() -> None:
     with mid:
         st.markdown(
             """
-            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(102,126,234,0.3);
-                        border-radius:20px;padding:1.8rem;backdrop-filter:blur(20px);text-align:center;">
-                <h3 style="color:#e0e0e0;margin-top:0;">🔐 Sign in to continue</h3>
-                <p style="color:#888;font-size:0.85rem;">
+            <div style="background:rgba(30,41,59,0.85);border:1px solid rgba(129,140,248,0.3);
+                        border-radius:20px;padding:1.8rem;backdrop-filter:blur(25px);text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.5);">
+                <h3 style="color:#FFFFFF;margin-top:0;font-weight:700;">🔐 Sign in to continue</h3>
+                <p style="color:#CBD5E1;font-size:0.92rem;line-height:1.5;">
                     Save your personal watchlist, search history &amp; profile across sessions.
                 </p>
             </div>
@@ -162,7 +162,7 @@ def render_login_screen() -> None:
         if is_google_oauth_configured():
             auth_url = get_google_auth_url()
             st.link_button("🔵 Continue with Google", auth_url, use_container_width=True)
-            st.markdown("<div style='text-align:center;color:#666;margin:0.8rem 0;font-size:0.8rem;'>— or quick sign in —</div>", unsafe_allow_html=True)
+            st.markdown("<div style='text-align:center;color:#94A3B8;margin:0.8rem 0;font-size:0.85rem;font-weight:600;'>— or quick sign in —</div>", unsafe_allow_html=True)
         else:
             st.info(
                 "ℹ️ **Google OAuth setup pending:** Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` "

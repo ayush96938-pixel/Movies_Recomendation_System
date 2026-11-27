@@ -33,99 +33,122 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# ── CSS ───────────────────────────────────────────────────────────────────────
+# ── High-Contrast, Modern Cinema Dark CSS ─────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #F8FAFC;
 }
+
+/* Deep Obsidian background with subtle vibrant ambient radial lighting */
 .stApp {
-    background: linear-gradient(135deg, #0f0f1a 0%, #1a0a2e 50%, #0f1a2e 100%);
+    background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 45%, #020617 100%) !important;
     min-height: 100vh;
 }
-.block-container { padding: 1.5rem 2rem 3rem 2rem !important; max-width: 1400px; }
+.block-container { padding: 1.2rem 2rem 3rem 2rem !important; max-width: 1400px; }
 
 #MainMenu, footer, header { visibility: hidden; }
 
+/* ── Typography & Readability Fixes ── */
+p, span, label, div {
+    color: #E2E8F0;
+}
+h1, h2, h3, h4, h5, h6 {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+}
+
+/* ── Site Header ── */
 .site-header {
-    background: linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%);
-    border: 1px solid rgba(102,126,234,0.3);
-    backdrop-filter: blur(20px);
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    backdrop-filter: blur(25px);
     border-radius: 20px;
-    padding: 1.4rem 2rem;
+    padding: 1.3rem 2.2rem;
     margin-bottom: 1.2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 8px 32px rgba(102,126,234,0.1);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
 }
 .site-header h1 {
-    background: linear-gradient(135deg, #667eea, #f093fb);
+    background: linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #F472B6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    font-size: 2rem;
-    font-weight: 700;
+    font-size: 2.2rem;
+    font-weight: 800;
     margin: 0;
+    letter-spacing: -0.5px;
 }
-.site-header .subtitle { color: #aaa; font-size: 0.9rem; margin-top: 0.2rem; }
+.site-header .subtitle { color: #CBD5E1; font-size: 0.95rem; margin-top: 0.25rem; font-weight: 500; }
 .welcome-badge {
-    background: linear-gradient(135deg, rgba(240,147,251,0.15), rgba(102,126,234,0.15));
-    border: 1px solid rgba(240,147,251,0.3);
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(129, 140, 248, 0.35);
     border-radius: 50px;
-    padding: 0.5rem 1.2rem;
-    color: #f093fb;
+    padding: 0.5rem 1.3rem;
+    color: #E0E7FF;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     display: flex;
     align-items: center;
     gap: 0.6rem;
 }
 .admin-pill {
-    background: linear-gradient(135deg, #f7971e, #ffd200);
-    color: #000;
+    background: linear-gradient(135deg, #F59E0B, #FBBF24);
+    color: #0F172A;
     font-size: 0.72rem;
-    font-weight: 700;
-    padding: 2px 8px;
+    font-weight: 800;
+    padding: 3px 9px;
     border-radius: 20px;
+    letter-spacing: 0.5px;
 }
 
+/* ── Navigation Tabs ── */
 .stTabs [data-baseweb="tab-list"] {
-    background: rgba(255,255,255,0.03);
-    border-radius: 15px;
+    background: rgba(15, 23, 42, 0.85);
+    border-radius: 14px;
     padding: 6px;
-    border: 1px solid rgba(255,255,255,0.08);
-    gap: 4px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    gap: 6px;
 }
 .stTabs [data-baseweb="tab"] {
     border-radius: 10px;
-    color: #888;
-    font-weight: 500;
-    padding: 0.5rem 1.2rem;
-    transition: all 0.3s ease;
+    color: #94A3B8 !important;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.6rem 1.4rem;
+    transition: all 0.25s ease;
+}
+.stTabs [data-baseweb="tab"]:hover {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.05);
 }
 .stTabs [aria-selected="true"] {
-    background: linear-gradient(135deg, #667eea, #764ba2) !important;
-    color: white !important;
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
 }
 .stTabs [data-baseweb="tab-panel"] { padding-top: 1.5rem; }
 
+/* ── Movie Cards with High Contrast & Hover Elevation ── */
 .movie-card {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 16px;
     overflow: hidden;
-    backdrop-filter: blur(10px);
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    backdrop-filter: blur(12px);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
     width: 100%;
-    cursor: pointer;
+    margin-bottom: 0.4rem;
 }
 .movie-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 20px 40px rgba(102,126,234,0.25);
-    border-color: rgba(102,126,234,0.5);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.25);
+    border-color: rgba(129, 140, 248, 0.6);
 }
 .movie-card img {
     width: 100%;
@@ -133,161 +156,232 @@ html, body, [class*="css"] {
     object-fit: cover;
     display: block;
 }
-.card-body { padding: 0.8rem; }
+.card-body { padding: 0.9rem; }
 .card-title {
-    color: #e0e0e0;
-    font-weight: 600;
-    font-size: 0.9rem;
-    margin-bottom: 0.4rem;
-    line-height: 1.3;
-    min-height: 2.6em;
+    color: #FFFFFF !important;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+    line-height: 1.35;
+    min-height: 2.7em;
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
 }
-.card-meta { color: #888; font-size: 0.75rem; margin-bottom: 0.4rem; }
+.card-meta { color: #CBD5E1; font-size: 0.8rem; margin-bottom: 0.5rem; font-weight: 500; }
 .rating-chip {
     display: inline-block;
-    background: linear-gradient(135deg, #f7971e, #ffd200);
-    color: #000;
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 7px;
+    background: linear-gradient(135deg, #F59E0B, #FBBF24);
+    color: #0F172A;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
     border-radius: 20px;
 }
 .match-chip {
     display: inline-block;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff;
-    font-size: 0.7rem;
-    font-weight: 600;
-    padding: 2px 7px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
     border-radius: 20px;
     margin-left: 4px;
 }
 .genre-chip {
     display: inline-block;
-    background: rgba(102,126,234,0.15);
-    border: 1px solid rgba(102,126,234,0.3);
-    color: #667eea;
-    font-size: 0.65rem;
-    padding: 1px 6px;
+    background: rgba(99, 102, 241, 0.2);
+    border: 1px solid rgba(129, 140, 248, 0.4);
+    color: #C7D2FE;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 7px;
     border-radius: 20px;
-    margin: 1px;
+    margin: 2px 2px 0 0;
 }
 
+/* ── Buttons ── */
 .stButton > button {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white !important;
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%) !important;
+    color: #FFFFFF !important;
     border: none !important;
     border-radius: 12px !important;
     font-weight: 600 !important;
-    padding: 0.6rem 1.5rem !important;
-    transition: all 0.3s ease !important;
-    box-shadow: 0 4px 15px rgba(102,126,234,0.3) !important;
-    font-size: 0.95rem !important;
+    padding: 0.6rem 1.4rem !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35) !important;
+    font-size: 0.92rem !important;
 }
 .stButton > button:hover {
     transform: translateY(-2px) !important;
-    box-shadow: 0 8px 25px rgba(102,126,234,0.5) !important;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.55) !important;
+    background: linear-gradient(135deg, #4338CA 0%, #6D28D9 100%) !important;
 }
 
+/* Secondary Action Buttons (e.g., Inspect, Cancel) */
+div[data-testid="column"] button[kind="secondary"] {
+    background: rgba(30, 41, 59, 0.8) !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
+    color: #E2E8F0 !important;
+}
+
+/* ── Form Inputs & Selectboxes ── */
 .stSelectbox > div > div,
 .stMultiSelect > div > div,
 .stSlider > div {
-    background: rgba(255,255,255,0.05) !important;
-    border-color: rgba(255,255,255,0.1) !important;
-    border-radius: 10px !important;
-    color: #e0e0e0 !important;
+    background: rgba(30, 41, 59, 0.9) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    border-radius: 12px !important;
+    color: #FFFFFF !important;
 }
 .stTextInput > div > div > input,
 .stTextArea > div > div > textarea {
-    background: rgba(255,255,255,0.05) !important;
-    border-color: rgba(255,255,255,0.1) !important;
-    border-radius: 10px !important;
-    color: #e0e0e0 !important;
+    background: rgba(30, 41, 59, 0.9) !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    border-radius: 12px !important;
+    color: #FFFFFF !important;
+    font-size: 0.95rem;
 }
-label { color: #bbb !important; }
+.stTextInput > div > div > input:focus,
+.stTextArea > div > div > textarea:focus {
+    border-color: #818CF8 !important;
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.35) !important;
+}
+label, .stWidgetLabel p {
+    color: #E2E8F0 !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+}
 
+/* ── Section Headers ── */
 .section-header {
-    color: #e0e0e0;
-    font-size: 1.3rem;
-    font-weight: 700;
-    margin: 1.5rem 0 1rem 0;
+    color: #FFFFFF !important;
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin: 1.6rem 0 1rem 0;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
+    letter-spacing: -0.3px;
 }
 .section-header::after {
     content: '';
     flex: 1;
     height: 1px;
-    background: linear-gradient(90deg, rgba(102,126,234,0.5), transparent);
-    margin-left: 0.5rem;
+    background: linear-gradient(90deg, rgba(129, 140, 248, 0.4), transparent);
+    margin-left: 0.8rem;
 }
 
+/* ── Stats Cards ── */
 .stat-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 16px;
     padding: 1.2rem;
     text-align: center;
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(15px);
 }
 .stat-number {
-    font-size: 2rem;
-    font-weight: 700;
-    background: linear-gradient(135deg, #667eea, #f093fb);
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #818CF8 0%, #C084FC 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
 }
-.stat-label { color: #888; font-size: 0.8rem; margin-top: 0.3rem; }
+.stat-label { color: #CBD5E1; font-size: 0.85rem; font-weight: 600; margin-top: 0.3rem; }
 
-.history-item {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-left: 3px solid #667eea;
-    border-radius: 12px;
-    padding: 1rem 1.2rem;
-    margin-bottom: 0.8rem;
-}
-.history-time { color: #666; font-size: 0.75rem; margin-bottom: 0.4rem; }
-.history-query { color: #e0e0e0; font-weight: 600; font-size: 1rem; }
-.history-results { color: #888; font-size: 0.8rem; margin-top: 0.3rem; }
-
-.profile-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
+/* ── Movie Inspector Modal Card ── */
+.inspector-card {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+    border: 1px solid rgba(129, 140, 248, 0.4);
     border-radius: 20px;
-    padding: 2rem;
+    padding: 1.8rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(99, 102, 241, 0.2);
+    backdrop-filter: blur(25px);
+}
+.inspector-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 0.3rem;
+    line-height: 1.25;
+}
+.inspector-tagline {
+    font-style: italic;
+    color: #C084FC;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+}
+.inspector-overview {
+    color: #E2E8F0;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+}
+.meta-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #F1F5F9;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 8px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+}
+
+/* ── History Items ── */
+.history-item {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-left: 4px solid #6366F1;
+    border-radius: 12px;
+    padding: 1.1rem 1.3rem;
+    margin-bottom: 0.9rem;
+}
+.history-time { color: #94A3B8; font-size: 0.8rem; margin-bottom: 0.3rem; font-weight: 500; }
+.history-query { color: #FFFFFF; font-weight: 700; font-size: 1.05rem; }
+.history-results { color: #CBD5E1; font-size: 0.88rem; margin-top: 0.35rem; }
+
+/* ── Profile Card ── */
+.profile-card {
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 20px;
+    padding: 2.2rem;
     text-align: center;
     backdrop-filter: blur(20px);
 }
-.profile-avatar { font-size: 4rem; margin-bottom: 0.5rem; }
-.profile-name { color: #e0e0e0; font-size: 1.5rem; font-weight: 700; }
-.profile-username { color: #667eea; font-size: 0.9rem; margin-bottom: 0.5rem; }
-.profile-bio { color: #888; font-size: 0.9rem; }
+.profile-avatar { font-size: 4.2rem; margin-bottom: 0.6rem; }
+.profile-name { color: #FFFFFF; font-size: 1.6rem; font-weight: 800; }
+.profile-username { color: #818CF8; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.6rem; }
+.profile-bio { color: #CBD5E1; font-size: 0.95rem; line-height: 1.5; }
 
+/* ── Empty State ── */
 .empty-state {
     text-align: center;
     padding: 4rem 2rem;
-    color: #555;
+    background: rgba(30, 41, 59, 0.4);
+    border-radius: 16px;
+    border: 1px dashed rgba(148, 163, 184, 0.25);
 }
-.empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
-.empty-state .msg { font-size: 1.1rem; color: #666; }
-.empty-state .hint { font-size: 0.85rem; color: #444; margin-top: 0.5rem; }
+.empty-state .icon { font-size: 3rem; margin-bottom: 0.8rem; }
+.empty-state .msg { font-size: 1.15rem; color: #FFFFFF; font-weight: 600; }
+.empty-state .hint { font-size: 0.92rem; color: #94A3B8; margin-top: 0.4rem; }
 
 .filter-panel {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 16px;
-    padding: 1.2rem 1.5rem;
+    padding: 1.3rem 1.6rem;
     margin-bottom: 1.5rem;
 }
 
-hr { border-color: rgba(255,255,255,0.08) !important; }
+hr { border-color: rgba(148, 163, 184, 0.2) !important; margin: 1.5rem 0 !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -306,7 +400,7 @@ if not user:
     auth.render_login_screen()
     st.stop()
 
-# ── Data pipeline ─────────────────────────────────────────────────────────────
+# ── Data Pipeline ─────────────────────────────────────────────────────────────
 @st.cache_data(show_spinner=False)
 def _genre_map():
     try:
@@ -341,9 +435,11 @@ def load_data():
                     "genres":      [g for g in genre_names if g],
                     "year":        year,
                     "rating":      round(float(m.get("vote_average", 0)), 1),
+                    "vote_count":  m.get("vote_count", 0),
                     "language":    m.get("original_language", "en"),
                     "poster_path": m.get("poster_path", ""),
-                    "overview":    overview[:220] + ("…" if len(overview) > 220 else ""),
+                    "backdrop_path": m.get("backdrop_path", ""),
+                    "overview":    overview,
                     "popularity":  float(m.get("popularity", 0)),
                 })
         except Exception:
@@ -360,11 +456,42 @@ def load_data():
     return df, sim, gmap, all_genres
 
 
+@st.cache_data(show_spinner=False, ttl=3600)
+def fetch_movie_extra_details(movie_id: int):
+    """Fetch credits, runtime, tagline and full details from TMDb API."""
+    try:
+        url = f"{TMDB_BASE}/movie/{movie_id}?api_key={TMDB_API_KEY}&append_to_response=credits"
+        r = requests.get(url, timeout=6)
+        if r.status_code == 200:
+            data = r.json()
+            cast_list = [c["name"] for c in data.get("credits", {}).get("cast", [])[:5]]
+            directors = [c["name"] for c in data.get("credits", {}).get("crew", []) if c.get("job") == "Director"]
+            return {
+                "tagline": data.get("tagline", ""),
+                "runtime": data.get("runtime", 0),
+                "cast": cast_list,
+                "director": directors[0] if directors else "",
+                "homepage": data.get("homepage", ""),
+                "status": data.get("status", "Released"),
+                "budget": data.get("budget", 0),
+                "revenue": data.get("revenue", 0),
+            }
+    except Exception:
+        pass
+    return {}
+
+
 # ── Helpers ───────────────────────────────────────────────────────────────────
 def poster_url(path, size="w342"):
     if path:
         return f"https://image.tmdb.org/t/p/{size}{path}"
-    return "https://placehold.co/342x513/1a1a2e/667eea?text=🎬"
+    return "https://placehold.co/342x513/1e293b/818cf8?text=🎬"
+
+
+def backdrop_url(path, size="w780"):
+    if path:
+        return f"https://image.tmdb.org/t/p/{size}{path}"
+    return ""
 
 
 def recommend(title, df, sim, genres_f=None, year_f=None,
@@ -388,15 +515,18 @@ def recommend(title, df, sim, genres_f=None, year_f=None,
         if lang_f and lang_f != "Any" and row["language"] != LANG_OPTIONS.get(lang_f):
             continue
         out.append({
-            "title":      row["title"],
-            "movie_id":   row["movie_id"],
-            "poster_url": poster_url(row["poster_path"]),
-            "rating":     row["rating"],
-            "year":       row["year"],
-            "genres":     row["genres"],
-            "score":      round(score * 100, 1),
-            "overview":   row["overview"],
-            "language":   row["language"],
+            "title":         row["title"],
+            "movie_id":      row["movie_id"],
+            "poster_url":    poster_url(row["poster_path"]),
+            "backdrop_url":  backdrop_url(row["backdrop_path"]),
+            "rating":        row["rating"],
+            "year":          row["year"],
+            "genres":        row["genres"],
+            "score":         round(score * 100, 1),
+            "overview":      row["overview"],
+            "language":      row["language"],
+            "popularity":    row["popularity"],
+            "vote_count":    row.get("vote_count", 0),
         })
         if len(out) >= n:
             break
@@ -411,8 +541,8 @@ def movie_card_html(m, show_score=True):
         <img src="{m['poster_url']}" alt="{m['title']}">
         <div class="card-body">
             <div class="card-title">{m['title']}</div>
-            <div class="card-meta">{m['year']} · {m.get('language','en').upper()}</div>
-            <div style="margin-bottom:0.4rem">
+            <div class="card-meta">📅 {m['year']} · 🌍 {m.get('language','en').upper()}</div>
+            <div style="margin-bottom:0.45rem">
                 <span class="rating-chip">⭐ {m['rating']}</span>{score_html}
             </div>
             <div>{genre_chips}</div>
@@ -420,11 +550,88 @@ def movie_card_html(m, show_score=True):
     </div>"""
 
 
+def render_movie_inspector(movie_dict: dict, user_email: str, user_favs: dict):
+    """Renders a comprehensive, high-contrast Movie Inspection Panel."""
+    m = movie_dict
+    mid = m["movie_id"]
+    is_fav = str(mid) in user_favs
+    extra = fetch_movie_extra_details(mid)
+
+    st.markdown('<div class="inspector-card">', unsafe_allow_html=True)
+    c_img, c_info = st.columns([1, 2.5])
+
+    with c_img:
+        st.image(m["poster_url"], use_container_width=True)
+
+    with c_info:
+        # Title & Tagline
+        tagline_html = f'<div class="inspector-tagline">“{extra["tagline"]}”</div>' if extra.get("tagline") else ""
+        st.markdown(f"""
+        <div class="inspector-title">{m['title']}</div>
+        {tagline_html}
+        """, unsafe_allow_html=True)
+
+        # Meta Badges
+        badges = [
+            f"⭐ Rating: {m['rating']} / 10",
+            f"📅 Year: {m['year']}",
+            f"🌍 Language: {m.get('language','en').upper()}",
+        ]
+        if extra.get("runtime"):
+            badges.append(f"⏱️ Runtime: {extra['runtime']} min")
+        if extra.get("status"):
+            badges.append(f"🏷️ Status: {extra['status']}")
+        if m.get("popularity"):
+            badges.append(f"🔥 Popularity: {int(m['popularity'])}")
+
+        badge_html = "".join(f'<span class="meta-badge">{b}</span>' for b in badges)
+        st.markdown(f'<div style="margin-bottom: 0.8rem;">{badge_html}</div>', unsafe_allow_html=True)
+
+        # Genres
+        genres_html = "".join(f'<span class="genre-chip" style="font-size:0.8rem;padding:3px 10px;">{g}</span>' for g in m.get("genres", []))
+        st.markdown(f'<div style="margin-bottom: 1rem;">{genres_html}</div>', unsafe_allow_html=True)
+
+        # Overview
+        st.markdown("#### 📖 Synopsis")
+        st.markdown(f'<div class="inspector-overview">{m.get("overview") or "No synopsis available."}</div>', unsafe_allow_html=True)
+
+        # Cast & Crew
+        if extra.get("director"):
+            st.markdown(f"**🎬 Director:** `{extra['director']}`")
+        if extra.get("cast"):
+            cast_str = " · ".join(extra["cast"])
+            st.markdown(f"**👥 Top Cast:** {cast_str}")
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        # Interactive Actions
+        act_col1, act_col2, act_col3 = st.columns([1.5, 1.2, 1])
+        with act_col1:
+            if st.button("🎯 Find Similar Movies", key="insp_rec_btn", use_container_width=True):
+                st.session_state["recommend_target"] = m["title"]
+                st.session_state["inspect_movie"] = None
+                st.rerun()
+        with act_col2:
+            fav_label = "❤️ In Watchlist" if is_fav else "🤍 Add Watchlist"
+            if st.button(fav_label, key="insp_fav_btn", use_container_width=True):
+                if is_fav:
+                    db.remove_from_watchlist(user_email, str(mid))
+                else:
+                    db.add_to_watchlist(user_email, m)
+                st.rerun()
+        with act_col3:
+            if st.button("✖ Close", key="insp_close_btn", use_container_width=True):
+                st.session_state["inspect_movie"] = None
+                st.rerun()
+
+    st.markdown('</div>', unsafe_allow_html=True)
+
+
 def render_results_grid(results, user_email: str, user_favs: dict, cols_count=5, show_fav_btn=True, key_prefix="grid"):
     if not results:
         st.markdown("""<div class="empty-state"><div class="icon">🔍</div>
         <div class="msg">No movies matched your filters.</div>
-        <div class="hint">Try widening the year range or removing genre filters.</div></div>""",
+        <div class="hint">Try widening the year range, lowering minimum rating, or clearing genre filters.</div></div>""",
         unsafe_allow_html=True)
         return
 
@@ -432,25 +639,33 @@ def render_results_grid(results, user_email: str, user_favs: dict, cols_count=5,
     for idx, m in enumerate(results):
         with cols[idx % cols_count]:
             st.markdown(movie_card_html(m), unsafe_allow_html=True)
-            if show_fav_btn:
-                mid = str(m["movie_id"])
-                is_fav = mid in user_favs
-                label  = "❤️ Saved" if is_fav else "🤍 Save"
-                if st.button(label, key=f"{key_prefix}_fav_{mid}_{idx}", use_container_width=True):
-                    if is_fav:
-                        db.remove_from_watchlist(user_email, mid)
-                    else:
-                        db.add_to_watchlist(user_email, m)
+            mid = str(m["movie_id"])
+            is_fav = mid in user_favs
+
+            # Two interactive action buttons: Inspect & Save
+            b_col1, b_col2 = st.columns(2)
+            with b_col1:
+                if st.button("🔍 Info", key=f"{key_prefix}_insp_{mid}_{idx}", use_container_width=True):
+                    st.session_state["inspect_movie"] = m
                     st.rerun()
+            with b_col2:
+                if show_fav_btn:
+                    fav_icon = "❤️" if is_fav else "🤍"
+                    if st.button(fav_icon, key=f"{key_prefix}_fav_{mid}_{idx}", use_container_width=True):
+                        if is_fav:
+                            db.remove_from_watchlist(user_email, mid)
+                        else:
+                            db.add_to_watchlist(user_email, m)
+                        st.rerun()
 
 
-# ── Site header ───────────────────────────────────────────────────────────────
+# ── Site Header ───────────────────────────────────────────────────────────────
 user_favs = db.get_watchlist(user["email"])
 user_hist = db.get_history(user["email"])
 
 admin_badge = '<span class="admin-pill">🛡️ ADMIN</span>' if user["role"] == "admin" else ""
 avatar_html = (
-    f'<img src="{user["picture_url"]}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;">'
+    f'<img src="{user["picture_url"]}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;">'
     if user.get("picture_url")
     else user["avatar"]
 )
@@ -461,7 +676,7 @@ with h_left:
     <div class="site-header">
       <div>
         <h1>{user['avatar']} CineMatch</h1>
-        <div class="subtitle">AI-powered movie recommendations · Built by <strong style="color:#667eea">Ayush Singh</strong></div>
+        <div class="subtitle">AI-powered movie recommendations · Built by <strong style="color:#A5B4FC">Ayush Singh</strong></div>
       </div>
       <div class="welcome-badge">{avatar_html} {user['name'].split()[0]} {admin_badge}</div>
     </div>
@@ -473,15 +688,20 @@ with h_right:
         st.query_params.clear()
         st.rerun()
 
-# ── Load data ─────────────────────────────────────────────────────────────────
-with st.spinner("🎬 Loading movie database — first visit takes ~30s…"):
+# ── Load Data ─────────────────────────────────────────────────────────────────
+with st.spinner("🎬 Loading movie database…"):
     df, sim, gmap, all_genres = load_data()
 
 if df.empty:
     st.error("❌ Could not load movie data. Please check your connection and refresh.")
     st.stop()
 
-# ── Stats bar ─────────────────────────────────────────────────────────────────
+# ── Global Movie Inspector (renders when a movie is inspected) ────────────────
+if st.session_state.get("inspect_movie"):
+    st.markdown('<div class="section-header">🔍 Movie Details & Inspection</div>', unsafe_allow_html=True)
+    render_movie_inspector(st.session_state["inspect_movie"], user["email"], user_favs)
+
+# ── Stats Bar ─────────────────────────────────────────────────────────────────
 c1, c2, c3, c4 = st.columns(4)
 with c1:
     st.markdown(f'<div class="stat-card"><div class="stat-number">{len(df):,}</div><div class="stat-label">Movies Indexed</div></div>', unsafe_allow_html=True)
@@ -509,9 +729,18 @@ tab_admin = tabs[5] if user["role"] == "admin" else None
 with tab_discover:
     st.markdown('<div class="section-header">🎬 Pick a Movie, Get Recommendations</div>', unsafe_allow_html=True)
 
+    # Check if a target was set from the inspector
+    default_movie_idx = 0
+    if st.session_state.get("recommend_target"):
+        target_name = st.session_state.pop("recommend_target")
+        all_titles = list(df["title"].sort_values().values)
+        if target_name in all_titles:
+            default_movie_idx = all_titles.index(target_name)
+
     col_sel, col_btn = st.columns([4, 1])
     with col_sel:
         selected = st.selectbox("Choose a movie", df["title"].sort_values().values,
+                                index=default_movie_idx,
                                 label_visibility="collapsed",
                                 placeholder="🔍 Type or select a movie…")
     with col_btn:
@@ -556,6 +785,7 @@ with tab_discover:
         "poster_url": poster_url(r["poster_path"]), "rating": r["rating"],
         "year": r["year"], "genres": r["genres"], "score": None,
         "overview": r["overview"], "language": r["language"],
+        "popularity": r["popularity"], "vote_count": r.get("vote_count", 0),
     } for r in trending]
     render_results_grid(trending_movies, user["email"], user_favs, cols_count=5, key_prefix="trend")
 
@@ -631,6 +861,7 @@ with tab_search:
             "poster_url": poster_url(r["poster_path"]), "rating": r["rating"],
             "year": r["year"], "genres": r["genres"], "score": None,
             "overview": r["overview"], "language": r["language"],
+            "popularity": r["popularity"], "vote_count": r.get("vote_count", 0),
         } for r in genre_movies_df.to_dict("records")]
         render_results_grid(browse_list, user["email"], user_favs, cols_count=5, key_prefix="browse")
 
@@ -646,7 +877,7 @@ with tab_favs:
         st.markdown("""<div class="empty-state">
             <div class="icon">🤍</div>
             <div class="msg">Your watchlist is empty.</div>
-            <div class="hint">Hit the 🤍 Save button on any movie card to add it here.</div>
+            <div class="hint">Hit the 🤍 button on any movie card to add it to your personal collection.</div>
         </div>""", unsafe_allow_html=True)
     else:
         if st.button("🗑️ Clear Watchlist", key="clear_favs"):
@@ -659,9 +890,15 @@ with tab_favs:
             with cols[idx % 5]:
                 st.markdown(movie_card_html(m, show_score=False), unsafe_allow_html=True)
                 st.caption(f"Saved: {m.get('added_at', '—')}")
-                if st.button("🗑️ Remove", key=f"del_fav_{m['movie_id']}_{idx}", use_container_width=True):
-                    db.remove_from_watchlist(user["email"], str(m["movie_id"]))
-                    st.rerun()
+                b_c1, b_c2 = st.columns(2)
+                with b_c1:
+                    if st.button("🔍 Info", key=f"fav_insp_{m['movie_id']}_{idx}", use_container_width=True):
+                        st.session_state["inspect_movie"] = m
+                        st.rerun()
+                with b_c2:
+                    if st.button("🗑️ Remove", key=f"del_fav_{m['movie_id']}_{idx}", use_container_width=True):
+                        db.remove_from_watchlist(user["email"], str(m["movie_id"]))
+                        st.rerun()
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -675,7 +912,7 @@ with tab_history:
         st.markdown("""<div class="empty-state">
             <div class="icon">🕐</div>
             <div class="msg">No searches yet.</div>
-            <div class="hint">Your recommendation history will appear here.</div>
+            <div class="hint">Your recommendation history will automatically be tracked here.</div>
         </div>""", unsafe_allow_html=True)
     else:
         _, hcol2 = st.columns([5, 1])
@@ -702,11 +939,11 @@ with tab_history:
             <div class="history-item">
                 <div class="history-time">🕐 {entry['timestamp']}</div>
                 <div class="history-query">🔍 {entry['query']}</div>
-                <div class="history-results" style="margin-top:0.3rem">
-                    <span style="color:#667eea">Filters:</span> {filter_str}
+                <div class="history-results" style="margin-top:0.35rem">
+                    <span style="color:#818CF8;font-weight:600;">Filters:</span> {filter_str}
                 </div>
                 <div class="history-results">
-                    <span style="color:#764ba2">Results:</span> {results_str or '—'}
+                    <span style="color:#C084FC;font-weight:600;">Results:</span> {results_str or '—'}
                 </div>
             </div>""", unsafe_allow_html=True)
 
@@ -721,7 +958,7 @@ with tab_profile:
 
     with left:
         pic = (
-            f'<img src="{user["picture_url"]}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:0.5rem;">'
+            f'<img src="{user["picture_url"]}" style="width:85px;height:85px;border-radius:50%;object-fit:cover;margin-bottom:0.6rem;border:2px solid #818CF8;">'
             if user.get("picture_url")
             else f'<div class="profile-avatar">{user["avatar"]}</div>'
         )
@@ -731,9 +968,9 @@ with tab_profile:
             <div class="profile-name">{user['name']}</div>
             <div class="profile-username">@{user['username']} · {user['email']}</div>
             <div class="profile-bio">{user['bio']}</div>
-            <hr style="margin:1rem 0;">
-            <div style="color:#888;font-size:0.8rem">
-                Auth: <strong>{user['auth_provider'].title()}</strong> · Role: <strong>{user['role'].upper()}</strong><br>
+            <hr style="margin:1.2rem 0;">
+            <div style="color:#CBD5E1;font-size:0.85rem;line-height:1.6;">
+                Auth: <strong style="color:#FFFFFF;">{user['auth_provider'].title()}</strong> · Role: <strong style="color:#F59E0B;">{user['role'].upper()}</strong><br>
                 Member since {user['created_at']} · Logins: {user['login_count']}
             </div>
         </div>""", unsafe_allow_html=True)
@@ -769,12 +1006,12 @@ with tab_profile:
 
         if user.get("fav_genres"):
             st.markdown("#### 🎭 Your Favourite Genres")
-            chips = "".join(f'<span class="genre-chip" style="font-size:0.85rem;padding:4px 10px">{g}</span>'
+            chips = "".join(f'<span class="genre-chip" style="font-size:0.85rem;padding:4px 12px;margin:3px;">{g}</span>'
                             for g in user["fav_genres"])
-            st.markdown(f'<div style="margin-top:0.5rem">{chips}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div style="margin-top:0.6rem">{chips}</div>', unsafe_allow_html=True)
 
             st.markdown("<br>", unsafe_allow_html=True)
-            st.markdown("#### 🎬 Top Picks for Your Genres")
+            st.markdown("#### 🎬 Top Recommendations Based on Your Favorite Genres")
             fav_genre_df = df[df["genres"].apply(
                 lambda gs: any(g in gs for g in user["fav_genres"])
             )].nlargest(5, "rating")
@@ -784,6 +1021,7 @@ with tab_profile:
                     "poster_url": poster_url(r["poster_path"]), "rating": r["rating"],
                     "year": r["year"], "genres": r["genres"], "score": None,
                     "overview": r["overview"], "language": r["language"],
+                    "popularity": r["popularity"], "vote_count": r.get("vote_count", 0),
                 } for r in fav_genre_df.to_dict("records")]
                 render_results_grid(pick_list, user["email"], user_favs, cols_count=5, key_prefix="prof_pick")
 
@@ -799,7 +1037,6 @@ if tab_admin is not None:
         all_wl    = db.get_all_watchlists()
         all_hist  = db.get_all_history()
 
-        # Overview KPIs
         a1, a2, a3, a4 = st.columns(4)
         with a1:
             st.markdown(f'<div class="stat-card"><div class="stat-number">{len(all_users)}</div><div class="stat-label">Registered Users</div></div>', unsafe_allow_html=True)
@@ -821,7 +1058,6 @@ if tab_admin is not None:
             ]
             st.dataframe(users_df, use_container_width=True, hide_index=True)
 
-            # User inspector & role manager
             u_col1, u_col2 = st.columns([2, 1])
             with u_col1:
                 inspect_email = st.selectbox(
@@ -900,9 +1136,9 @@ if tab_admin is not None:
 # ── Footer ────────────────────────────────────────────────────────────────────
 st.markdown("---")
 st.markdown("""
-<div style="text-align:center;color:#444;padding:1rem;font-size:0.85rem">
-    🎬 <strong style="color:#667eea">CineMatch</strong> · AI-Powered Movie Recommender ·
-    Built with ❤️ by <strong style="color:#f093fb">Ayush Singh</strong> ·
-    Data from <a href="https://www.themoviedb.org/" style="color:#667eea;text-decoration:none">TMDb</a>
+<div style="text-align:center;color:#CBD5E1;padding:1.5rem;font-size:0.9rem">
+    🎬 <strong style="color:#818CF8">CineMatch</strong> · AI-Powered Movie Recommender ·
+    Built with ❤️ by <strong style="color:#F472B6">Ayush Singh</strong> ·
+    Data from <a href="https://www.themoviedb.org/" style="color:#818CF8;text-decoration:none;font-weight:600;">TMDb</a>
 </div>
 """, unsafe_allow_html=True)
