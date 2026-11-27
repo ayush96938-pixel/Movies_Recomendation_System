@@ -3,6 +3,7 @@ auth.py — Google OAuth 2.0 authentication + Admin verification for CineMatch.
 Reads GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, REDIRECT_URI, and ADMIN_EMAILS
 from st.secrets (with a clean fallback sign-in when OAuth secrets are not yet set).
 """
+import os
 from urllib.parse import urlencode
 import requests
 import streamlit as st
@@ -17,10 +18,30 @@ DEFAULT_ADMIN_EMAILS = {"ayush96938@gmail.com"}
 
 
 def _secret(key: str, default: str = "") -> str:
+    # 1. Try st.secrets dictionary / attribute access
     try:
-        return str(st.secrets.get(key, default)).strip()
+        if hasattr(st, "secrets") and st.secrets is not None:
+            if key in st.secrets:
+                val = st.secrets[key]
+                if val:
+                    return str(val).strip()
+            # Also try lowercase or uppercase variants
+            if key.lower() in st.secrets:
+                val = st.secrets[key.lower()]
+                if val:
+                    return str(val).strip()
     except Exception:
-        return default
+        pass
+
+    # 2. Try os.environ
+    try:
+        env_val = os.environ.get(key) or os.environ.get(key.lower())
+        if env_val:
+            return str(env_val).strip()
+    except Exception:
+        pass
+
+    return default
 
 
 def get_admin_emails() -> set[str]:
