@@ -1,39 +1,16 @@
-import pickle
-import os
 import streamlit as st
 import requests
 import time
+import pandas as pd
+import numpy as np
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# ── Auto-download data files from HuggingFace if missing ──────────────────────
-HF_BASE = "https://huggingface.co/spaces/junaid17/Movies_Recomendation_system/resolve/main"
-DATA_FILES = {
-    "movie_list.pkl": f"{HF_BASE}/movie_list.pkl",
-    "similarity.pkl": f"{HF_BASE}/similarity.pkl",
-}
-
-def _download_file(filename: str, url: str) -> None:
-    """Stream-download a file from HuggingFace into the working directory."""
-    with requests.get(url, stream=True, timeout=120) as r:
-        r.raise_for_status()
-        with open(filename, "wb") as f:
-            for chunk in r.iter_content(chunk_size=8192):
-                f.write(chunk)
-
-def ensure_data_files() -> None:
-    """Download missing data files from HuggingFace before the app starts."""
-    missing = [name for name in DATA_FILES if not os.path.exists(name)]
-    if not missing:
-        return
-    with st.spinner(f"⏬ Downloading data files ({', '.join(missing)}) from HuggingFace — first load only…"):
-        for name in missing:
-            try:
-                _download_file(name, DATA_FILES[name])
-            except Exception as e:
-                st.error(f"❌ Failed to download `{name}`: {e}")
-                st.stop()
-
-ensure_data_files()
+# ── TMDB API config ────────────────────────────────────────────────────────────
+TMDB_API_KEY = "8265bd1679663a7ea12ac168da84d2e8"
+TMDB_BASE    = "https://api.themoviedb.org/3"
+TOTAL_PAGES  = 20   # 20 movies/page × 20 pages = 400 movies
 # ──────────────────────────────────────────────────────────────────────────────
 
 # Page configuration
@@ -183,19 +160,63 @@ if 'recommendations_count' not in st.session_state:
 if 'last_movie' not in st.session_state:
     st.session_state.last_movie = None
 
-@st.cache_data
+# ── Data pipeline: fetch from TMDB, build similarity in memory ────────────────
+@st.cache_data(show_spinner=False)
+def _fetch_genre_map() -> dict:
+    r = requests.get(
+        f"{TMDB_BASE}/genre/movie/list",
+        params={"api_key": TMDB_API_KEY, "language": "en-US"},
+        timeout=10
+    )
+    return {g["id"]: g["name"].replace(" ", "") for g in r.json().get("genres", [])}
+
+@st.cache_data(show_spinner=False)
 def load_data():
-    """Load movie data with caching"""
-    try:
-        movies = pickle.load(open('movie_list.pkl', 'rb'))
-        similarity = pickle.load(open('similarity.pkl', 'rb'))
-        return movies, similarity
-    except FileNotFoundError:
-        st.error("⚠️ Required data files not found! Please ensure 'movie_list.pkl' and 'similarity.pkl' are in the same directory.")
+    """
+    Fetch popular movies from TMDB API and compute a cosine-similarity matrix.
+    Result is cached for the lifetime of the Streamlit session.
+    """
+    genre_map = _fetch_genre_map()
+    rows = []
+    for page in range(1, TOTAL_PAGES + 1):
+        try:
+            r = requests.get(
+                f"{TMDB_BASE}/movie/popular",
+                params={"api_key": TMDB_API_KEY, "language": "en-US", "page": page},
+                timeout=10
+            )
+            if r.status_code != 200:
+                break
+            for m in r.json().get("results", []):
+                genres_str = " ".join(genre_map.get(gid, "") for gid in m.get("genre_ids", []))
+                overview   = (m.get("overview") or "").replace("\n", " ")
+                tag        = f"{m.get('title','')} {genres_str} {overview}".lower()
+                rows.append({
+                    "movie_id": m["id"],
+                    "title":    m["title"],
+                    "tag":      tag,
+                })
+        except Exception:
+            break
+
+    if not rows:
+        st.error("⚠️ Could not fetch movies from TMDB. Check your internet connection.")
         st.stop()
-    except Exception as e:
-        st.error(f"⚠️ Error loading data: {str(e)}")
-        st.stop()
+
+    df = (
+        pd.DataFrame(rows)
+        .drop_duplicates(subset="movie_id")
+        .reset_index(drop=True)
+    )
+
+    # Build CountVectorizer feature matrix & cosine similarity
+    cv      = CountVectorizer(max_features=5000, stop_words="english")
+    vectors = cv.fit_transform(df["tag"]).toarray()
+    similarity = cosine_similarity(vectors)
+
+    movies = df[["movie_id", "title"]].copy()
+    return movies, similarity
+# ─────────────────────────────────────────────────────────────────────────────
 
 def fetch_poster(movie_id):
     """Fetch movie poster with error handling"""
@@ -268,7 +289,7 @@ def main():
     """, unsafe_allow_html=True)
     
     # Load data
-    with st.spinner('🎬 Loading movie database...'):
+    with st.spinner('🎬 Fetching movies & building recommendations engine — first load takes ~30s...'):
         movies, similarity = load_data()
     
     # Statistics Section
