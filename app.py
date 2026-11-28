@@ -676,7 +676,7 @@ with h_left:
     <div class="site-header">
       <div>
         <h1>{user['avatar']} CineMatch</h1>
-        <div class="subtitle">AI-powered movie recommendations · Built by <strong style="color:#A5B4FC">Ayush Singh</strong></div>
+        <div class="subtitle">AI-powered movie recommendations</div>
       </div>
       <div class="welcome-badge">{avatar_html} {user['name'].split()[0]} {admin_badge}</div>
     </div>
@@ -1138,7 +1138,6 @@ st.markdown("---")
 st.markdown("""
 <div style="text-align:center;color:#CBD5E1;padding:1.5rem;font-size:0.9rem">
     🎬 <strong style="color:#818CF8">CineMatch</strong> · AI-Powered Movie Recommender ·
-    Built with ❤️ by <strong style="color:#F472B6">Ayush Singh</strong> ·
     Data from <a href="https://www.themoviedb.org/" style="color:#818CF8;text-decoration:none;font-weight:600;">TMDb</a>
 </div>
 """, unsafe_allow_html=True)

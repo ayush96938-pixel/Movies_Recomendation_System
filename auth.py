@@ -176,7 +176,7 @@ def render_login_screen() -> None:
                        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
                        font-size:2.8rem;font-weight:800;margin:0;letter-spacing:-0.5px;">CineMatch</h1>
             <p style="color:#CBD5E1;font-size:1.05rem;margin-top:0.4rem;font-weight:500;">
-                AI-Powered Movie Recommender · Built by <strong style="color:#A5B4FC">Ayush Singh</strong>
+                AI-Powered Movie Recommender
             </p>
         </div>
         """,
