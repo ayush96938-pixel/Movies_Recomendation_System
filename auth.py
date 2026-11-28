@@ -240,8 +240,8 @@ def render_login_screen() -> None:
         )
 
         with st.form("quick_login_form"):
-            q_name = st.text_input("Full Name", value="Ayush Singh", placeholder="Enter your name")
-            q_email = st.text_input("Email Address", value="ayush96938@gmail.com", placeholder="you@gmail.com")
+            q_name = st.text_input("Full Name", placeholder="Enter your name")
+            q_email = st.text_input("Email Address", placeholder="you@example.com")
             submitted = st.form_submit_button("🚀 Sign In with Email", use_container_width=True)
             if submitted:
                 if not q_email or "@" not in q_email:

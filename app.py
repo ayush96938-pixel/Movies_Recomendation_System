@@ -1,5 +1,5 @@
 # =============================================================================
-# 🎬 CineMatch — AI Movie Recommender  |  Built by Ayush Singh
+# 🎬 CineMatch — AI Movie Recommender
 # =============================================================================
 import streamlit as st
 import requests
@@ -678,7 +678,7 @@ with h_left:
         <h1>{user['avatar']} CineMatch</h1>
         <div class="subtitle">AI-powered movie recommendations</div>
       </div>
-      <div class="welcome-badge">{avatar_html} {user['name'].split()[0]} {admin_badge}</div>
+      <div class="welcome-badge">{avatar_html} Welcome {admin_badge}</div>
     </div>
     """, unsafe_allow_html=True)
 with h_right:
