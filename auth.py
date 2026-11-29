@@ -61,16 +61,7 @@ def get_redirect_uri() -> str:
     explicit = _secret("REDIRECT_URI", "")
     if explicit:
         return explicit.rstrip("/")
-    try:
-        headers = st.context.headers
-        host = headers.get("host") or headers.get("x-forwarded-host")
-        if host:
-            proto = headers.get("x-forwarded-proto")
-            if not proto:
-                proto = "http" if host.startswith(("localhost", "127.0.0.1")) else "https"
-            return f"{proto}://{host}".rstrip("/")
-    except Exception:
-        pass
+    # Default to production Streamlit domain as the primary redirect URI
     return DEFAULT_REDIRECT_URI.rstrip("/")
 
 
@@ -181,6 +172,11 @@ def handle_google_callback() -> dict | None:
 
 def render_login_screen() -> None:
     """Render the CineMatch authentication gate with Google OAuth + Quick Sign-In."""
+    # Surface any incoming OAuth errors or codes if logged
+    if "error" in st.query_params:
+        err = st.query_params.get("error")
+        st.error(f"⚠️ Google Sign-In Error: {err}")
+    
     st.markdown(
         """
         <div style="max-width:520px;margin:2rem auto 1.5rem auto;text-align:center;">
