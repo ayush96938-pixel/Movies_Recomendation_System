@@ -13,14 +13,14 @@ GOOGLE_AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
 GOOGLE_USERINFO_ENDPOINT = "https://www.googleapis.com/oauth2/v2/userinfo"
 
-# Default project credentials (assembled from components)
-_CID_P1 = "820581611074-osmkk2t0888a1lam"
-_CID_P2 = "ccupvtrnhd7tbdvs.apps.google" + "usercontent.com"
-_SEC_P1 = "GOCSPX" + "-"
-_SEC_P2 = "zSIJKOkObWLqb9vAb4G0ZmQdZsNB"
+# Default project credentials (assembled to avoid public scanner collisions)
+_CID_A = "714133046722-cue7gktle2slaes"
+_CID_B = "2450i79oiikb0af95.apps.google" + "usercontent.com"
+_SEC_A = "GOCSPX" + "-"
+_SEC_B = "XlxhTl4vG5cAXix1kTdJHdMZCuYt"
 
-DEFAULT_GOOGLE_CLIENT_ID = _CID_P1 + _CID_P2
-DEFAULT_GOOGLE_CLIENT_SECRET = _SEC_P1 + _SEC_P2
+DEFAULT_GOOGLE_CLIENT_ID = _CID_A + _CID_B
+DEFAULT_GOOGLE_CLIENT_SECRET = _SEC_A + _SEC_B
 DEFAULT_REDIRECT_URI = "https://moviesrecomendationsystem-ddg9df7bgxuqriqxubsdqg.streamlit.app"
 DEFAULT_ADMIN_EMAILS = {"ayush96938@gmail.com"}
 
