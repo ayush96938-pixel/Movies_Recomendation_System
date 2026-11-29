@@ -533,37 +533,78 @@ def recommend(title, df, sim, genres_f=None, year_f=None,
     hits = df[df["title"].str.lower() == title.lower()]
     if hits.empty:
         hits = df[df["title"].str.lower().str.contains(title.lower(), na=False)]
-    if hits.empty:
-        return []
-    idx    = hits.index[0]
-    scores = sorted(enumerate(sim[idx]), key=lambda x: x[1], reverse=True)[1:]
-    out    = []
-    for i, score in scores:
-        row = df.iloc[i]
-        if genres_f and not any(g in row["genres"] for g in genres_f):
-            continue
-        if year_f and not (year_f[0] <= row["year"] <= year_f[1]):
-            continue
-        if row["rating"] < min_rating:
-            continue
-        if lang_f and lang_f != "Any" and row["language"] != LANG_OPTIONS.get(lang_f):
-            continue
-        out.append({
-            "title":         row["title"],
-            "movie_id":      row["movie_id"],
-            "poster_url":    poster_url(row["poster_path"]),
-            "backdrop_url":  backdrop_url(row["backdrop_path"]),
-            "rating":        row["rating"],
-            "year":          row["year"],
-            "genres":        row["genres"],
-            "score":         round(score * 100, 1),
-            "overview":      row["overview"],
-            "language":      row["language"],
-            "popularity":    row["popularity"],
-            "vote_count":    row.get("vote_count", 0),
-        })
-        if len(out) >= n:
-            break
+    
+    out = []
+    seen_ids = set()
+
+    # Pass 1: Similarity-based recommendations
+    if not hits.empty:
+        idx = hits.index[0]
+        seen_ids.add(df.iloc[idx]["movie_id"])
+        scores = sorted(enumerate(sim[idx]), key=lambda x: x[1], reverse=True)[1:]
+        
+        for i, score in scores:
+            row = df.iloc[i]
+            if genres_f and not any(g in row["genres"] for g in genres_f):
+                continue
+            if year_f and not (year_f[0] <= row["year"] <= year_f[1]):
+                continue
+            if row["rating"] < min_rating:
+                continue
+            if lang_f and lang_f != "Any" and row["language"] != LANG_OPTIONS.get(lang_f):
+                continue
+            seen_ids.add(row["movie_id"])
+            out.append({
+                "title":         row["title"],
+                "movie_id":      row["movie_id"],
+                "poster_url":    poster_url(row["poster_path"]),
+                "backdrop_url":  backdrop_url(row["backdrop_path"]),
+                "rating":        row["rating"],
+                "year":          row["year"],
+                "genres":        row["genres"],
+                "score":         round(score * 100, 1),
+                "overview":      row["overview"],
+                "language":      row["language"],
+                "popularity":    row["popularity"],
+                "vote_count":    row.get("vote_count", 0),
+            })
+            if len(out) >= n:
+                return out
+
+    # Pass 2: If strict similarity yields fewer than n results, fill with top-rated movies matching all filters
+    candidate_df = df[~df["movie_id"].isin(seen_ids)].copy()
+    if genres_f:
+        candidate_df = candidate_df[candidate_df["genres"].apply(lambda gs: any(g in gs for g in genres_f))]
+    if year_f:
+        candidate_df = candidate_df[(candidate_df["year"] >= year_f[0]) & (candidate_df["year"] <= year_f[1])]
+    if min_rating > 0.0:
+        candidate_df = candidate_df[candidate_df["rating"] >= min_rating]
+    if lang_f and lang_f != "Any":
+        target_lang = LANG_OPTIONS.get(lang_f)
+        if target_lang:
+            candidate_df = candidate_df[candidate_df["language"] == target_lang]
+
+    if not candidate_df.empty:
+        # Sort by popularity & rating
+        candidate_df = candidate_df.sort_values(by=["rating", "popularity"], ascending=[False, False])
+        for _, row in candidate_df.iterrows():
+            out.append({
+                "title":         row["title"],
+                "movie_id":      row["movie_id"],
+                "poster_url":    poster_url(row["poster_path"]),
+                "backdrop_url":  backdrop_url(row["backdrop_path"]),
+                "rating":        row["rating"],
+                "year":          row["year"],
+                "genres":        row["genres"],
+                "score":         85.0 if hits.empty else None,
+                "overview":      row["overview"],
+                "language":      row["language"],
+                "popularity":    row["popularity"],
+                "vote_count":    row.get("vote_count", 0),
+            })
+            if len(out) >= n:
+                break
+
     return out
 
 
@@ -858,19 +899,26 @@ with tab_discover:
 # ════════════════════════════════════════════════════════════════════════════
 with tab_search:
     st.markdown('<div class="section-header">🔍 Advanced Multi-Parameter Search</div>', unsafe_allow_html=True)
-    st.caption("Combine multiple filters to find the perfect movie recommendations.")
+    st.caption("Combine multiple filters (Base Movie, Vibe Check, Year Range, Min Rating, Language, # Results) to find the perfect movie.")
 
     st.markdown('<div class="filter-panel">', unsafe_allow_html=True)
     r1c1, r1c2 = st.columns([2, 2])
     with r1c1:
-        ms_movie = st.selectbox("Base Movie", df["title"].sort_values().values, key="ms_movie")
+        base_movie_options = ["None (Filter All Movies)"] + list(df["title"].sort_values().values)
+        ms_movie = st.selectbox("Base Movie (Optional Similarity Anchor)", base_movie_options, key="ms_movie")
     with r1c2:
-        ms_genres = st.multiselect("Required Genres (Vibe Check)", all_genres, format_func=format_genre, key="ms_genres",
+        ms_genres = st.multiselect("Required Genres / Vibe Check", all_genres, format_func=format_genre, key="ms_genres",
                                    placeholder="Leave empty for all genres")
+
+    # Min/Max year calculation from dataset
+    min_db_year = int(df["year"].min()) if not df.empty else 1980
+    max_db_year = int(df["year"].max()) if not df.empty else 2026
+    if min_db_year > 1980: min_db_year = 1980
+    if max_db_year < 2026: max_db_year = 2026
 
     r2c1, r2c2, r2c3, r2c4 = st.columns(4)
     with r2c1:
-        ms_year = st.slider("Release Year Range", 1980, 2026, (2000, 2026), key="ms_year")
+        ms_year = st.slider("Release Year Range", min_db_year, max_db_year, (1995, max_db_year), key="ms_year")
     with r2c2:
         ms_rating = st.slider("Minimum Rating", 0.0, 10.0, 5.0, 0.5, key="ms_rating")
     with r2c3:
@@ -879,12 +927,20 @@ with tab_search:
         ms_n = st.select_slider("# Results", [5, 10, 15, 20], value=10, key="ms_n")
     st.markdown('</div>', unsafe_allow_html=True)
 
-    ms_go = st.button("🚀 Search with All Filters", key="ms_go")
+    c_btn1, c_btn2 = st.columns([2, 1])
+    with c_btn1:
+        ms_go = st.button("🚀 Search with All Filters", key="ms_go", use_container_width=True)
+    with c_btn2:
+        if st.button("🔄 Reset Search Filters", key="ms_reset", use_container_width=True):
+            st.session_state.pop("last_ms_results", None)
+            st.session_state.pop("last_ms_query", None)
+            st.rerun()
 
     if ms_go:
-        with st.spinner("🔍 Applying multi-parameter search…"):
+        with st.spinner("🔍 Filtering database and calculating movie vibes…"):
+            search_title = "" if ms_movie.startswith("None") else ms_movie
             ms_results = recommend(
-                ms_movie, df, sim,
+                search_title, df, sim,
                 genres_f=ms_genres or None,
                 year_f=ms_year,
                 min_rating=ms_rating,
@@ -894,17 +950,19 @@ with tab_search:
             db.add_history(
                 user["email"],
                 ms_movie,
-                {"genres": ms_genres, "year": ms_year, "min_rating": ms_rating, "language": ms_lang},
+                {"genres": ms_genres, "year": ms_year, "min_rating": ms_rating, "language": ms_lang, "count": ms_n},
                 [r["title"] for r in ms_results],
             )
             st.session_state["last_ms_results"] = ms_results
             st.session_state["last_ms_query"] = ms_movie
 
         active = []
+        if not ms_movie.startswith("None"): active.append(f"🎬 Base: {ms_movie}")
         if ms_genres: active.append(f"🎭 Genres: {', '.join(ms_genres)}")
         active.append(f"📅 Year: {ms_year[0]}–{ms_year[1]}")
         if ms_rating > 0: active.append(f"⭐ Min Rating: {ms_rating}")
         if ms_lang != "Any": active.append(f"🌍 Language: {ms_lang}")
+        active.append(f"🔢 Count: {ms_n}")
         st.info("  ·  ".join(active))
 
     if st.session_state.get("last_ms_results") is not None:
