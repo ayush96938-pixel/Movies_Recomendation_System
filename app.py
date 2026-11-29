@@ -25,6 +25,40 @@ LANG_OPTIONS = {
 }
 AVATAR_OPTIONS = ["🎭", "🎬", "🍿", "🎥", "🌟", "🦸", "🧙", "🤖", "👑", "🎯"]
 
+# ── Gen Z Intuitive Genre Vibes & Mood Presets ────────────────────────────────
+GENRE_VIBES = {
+    "Action": "💥 Action · Pure Adrenaline",
+    "Adventure": "🗺️ Adventure · Main Character Quest",
+    "Animation": "🎨 Animation · Peak Art",
+    "Comedy": "😂 Comedy · Zero Chill",
+    "Crime": "🕵️ Crime · Sus Activity",
+    "Documentary": "📽️ Documentary · Big Brain Facts",
+    "Drama": "🎭 Drama · Emotional Damage",
+    "Family": "🏡 Family · Wholesome Vibes",
+    "Fantasy": "🧙 Fantasy · Delulu World",
+    "History": "📜 History · Lore Drop",
+    "Horror": "👻 Horror · No Sleep Tonight",
+    "Music": "🎵 Music · Certified Banger",
+    "Mystery": "🔍 Mystery · Plot Twist Incoming",
+    "Romance": "💘 Romance · Delulu Hours",
+    "Science Fiction": "🚀 Sci-Fi · Big Brain Hours",
+    "TV Movie": "📺 TV Movie · Couch Potato",
+    "Thriller": "🔪 Thriller · Edge of Seat",
+    "War": "⚔️ War · Absolute Chaos",
+    "Western": "🤠 Western · Yeehaw Energy",
+}
+
+MOOD_PRESETS = {
+    "🔥 Main Character Energy": ["Action", "Adventure", "Science Fiction"],
+    "😭 Emotional Damage": ["Drama", "Romance"],
+    "😂 Brain Off, Vibes On": ["Comedy", "Animation", "Family"],
+    "💀 Spooky Szn (No Sleep)": ["Horror", "Thriller", "Mystery"],
+    "🧠 Big Brain Hours": ["Science Fiction", "Documentary", "History"],
+}
+
+def format_genre(g: str) -> str:
+    return GENRE_VIBES.get(g, f"🎬 {g}")
+
 # ── Page setup ────────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="CineMatch · AI Movie Recommender",
@@ -670,26 +704,55 @@ avatar_html = (
     else user["avatar"]
 )
 
-h_left, h_right = st.columns([5, 1])
+h_left, h_right = st.columns([4.5, 1.5])
 with h_left:
     st.markdown(f"""
     <div class="site-header">
       <div>
         <h1>{user['avatar']} CineMatch</h1>
-        <div class="subtitle">AI-powered movie recommendations</div>
+        <div class="subtitle">Absolute Cinema · +10,000 Aura AI Recommender · No Cap 🔥</div>
       </div>
-      <div class="welcome-badge">{avatar_html} Welcome {admin_badge}</div>
+      <div class="welcome-badge">{avatar_html} Locked in {admin_badge}</div>
     </div>
     """, unsafe_allow_html=True)
 with h_right:
     st.markdown("<br>", unsafe_allow_html=True)
+    if st.button(f"🪟 Favorites ({len(user_favs)})", use_container_width=True, key="open_fav_win_top"):
+        st.session_state["show_fav_dialog"] = True
     if st.button("🚪 Sign Out", use_container_width=True):
         st.session_state.pop("auth_user_email", None)
         st.query_params.clear()
         st.rerun()
 
+# ── Separate Favorites Window (Modal Dialog) ──────────────────────────────────
+@st.dialog("❤️ Your Favorites Vault · Main Character Picks", width="large")
+def show_favorites_window():
+    favs = db.get_watchlist(user["email"])
+    if not favs:
+        st.info("Your Favorites Vault is empty, bestie. Hit 🤍 on any movie to lock it in!")
+        return
+    st.caption(f"🔥 {len(favs)} certified bangers saved in your vault. Let him cook!")
+    fav_items = list(favs.values())
+    cols = st.columns(3)
+    for idx, m in enumerate(fav_items):
+        with cols[idx % 3]:
+            st.markdown(movie_card_html(m, show_score=False), unsafe_allow_html=True)
+            c_a, c_b = st.columns(2)
+            with c_a:
+                if st.button("🔍 Info", key=f"dlg_insp_{m['movie_id']}_{idx}", use_container_width=True):
+                    st.session_state["inspect_movie"] = m
+                    st.session_state["show_fav_dialog"] = False
+                    st.rerun()
+            with c_b:
+                if st.button("🗑️ Drop", key=f"dlg_del_{m['movie_id']}_{idx}", use_container_width=True):
+                    db.remove_from_watchlist(user["email"], str(m["movie_id"]))
+                    st.rerun()
+
+if st.session_state.pop("show_fav_dialog", False):
+    show_favorites_window()
+
 # ── Load Data ─────────────────────────────────────────────────────────────────
-with st.spinner("🎬 Loading movie database…"):
+with st.spinner("🎬 Cooking up the movie database… let him cook 🔥"):
     df, sim, gmap, all_genres = load_data()
 
 if df.empty:
@@ -715,9 +778,9 @@ with c4:
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ── Tabs ──────────────────────────────────────────────────────────────────────
-tab_labels = ["🎬 Discover", "🔍 Multi-Search", "❤️ Favorites", "🕐 History", "👤 Profile"]
+tab_labels = ["🎬 Discover (For You)", "🔍 Vibe & Multi-Search", "❤️ Favorites Vault", "🕐 Receipt History", "👤 Main Character"]
 if user["role"] == "admin":
-    tab_labels.append("🛡️ Admin Panel")
+    tab_labels.append("🛡️ Admin Godmode")
 
 tabs = st.tabs(tab_labels)
 tab_discover, tab_search, tab_favs, tab_history, tab_profile = tabs[:5]
@@ -749,7 +812,7 @@ with tab_discover:
     with st.expander("⚙️ Quick Filters (optional)", expanded=False):
         qf1, qf2, qf3 = st.columns(3)
         with qf1:
-            q_genres = st.multiselect("Genres", all_genres, placeholder="Any genre", key="q_genres")
+            q_genres = st.multiselect("Genres (Vibe Check)", all_genres, format_func=format_genre, placeholder="Any vibe", key="q_genres")
         with qf2:
             q_rating = st.slider("Min Rating", 0.0, 10.0, 0.0, 0.5, key="q_rating")
         with qf3:
@@ -802,7 +865,7 @@ with tab_search:
     with r1c1:
         ms_movie = st.selectbox("Base Movie", df["title"].sort_values().values, key="ms_movie")
     with r1c2:
-        ms_genres = st.multiselect("Required Genres (match any)", all_genres, key="ms_genres",
+        ms_genres = st.multiselect("Required Genres (Vibe Check)", all_genres, format_func=format_genre, key="ms_genres",
                                    placeholder="Leave empty for all genres")
 
     r2c1, r2c2, r2c3, r2c4 = st.columns(4)
@@ -853,7 +916,7 @@ with tab_search:
             render_results_grid(chunk, user["email"], user_favs, cols_count=len(chunk), key_prefix=f"ms_{i}")
     else:
         st.markdown('<div class="section-header">🎭 Browse by Genre</div>', unsafe_allow_html=True)
-        browse_genre = st.selectbox("Pick a genre to browse", all_genres, key="browse_genre",
+        browse_genre = st.selectbox("Pick a genre vibe to browse", all_genres, format_func=format_genre, key="browse_genre",
                                     label_visibility="collapsed")
         genre_movies_df = df[df["genres"].apply(lambda gs: browse_genre in gs)].nlargest(10, "rating")
         browse_list = [{
@@ -870,8 +933,13 @@ with tab_search:
 # TAB 3 — FAVORITES / WATCHLIST
 # ════════════════════════════════════════════════════════════════════════════
 with tab_favs:
-    st.markdown(f'<div class="section-header">❤️ Your Watchlist ({len(user_favs)})</div>',
-                unsafe_allow_html=True)
+    f_h1, f_h2 = st.columns([4, 1.5])
+    with f_h1:
+        st.markdown(f'<div class="section-header">❤️ Your Favorites Vault ({len(user_favs)}) · Absolute Cinema</div>',
+                    unsafe_allow_html=True)
+    with f_h2:
+        if st.button("🪟 Open Separate Window", key="open_fav_win_tab", use_container_width=True):
+            show_favorites_window()
 
     if not user_favs:
         st.markdown("""<div class="empty-state">
@@ -989,7 +1057,7 @@ with tab_profile:
             new_avatar     = st.selectbox("Avatar Emoji", AVATAR_OPTIONS,
                                           index=AVATAR_OPTIONS.index(user["avatar"])
                                           if user["avatar"] in AVATAR_OPTIONS else 0)
-            new_fav_genres = st.multiselect("Favourite Genres", all_genres,
+            new_fav_genres = st.multiselect("Favourite Genres (Your Vibe)", all_genres, format_func=format_genre,
                                             default=[g for g in user.get("fav_genres", []) if g in all_genres])
 
             if st.form_submit_button("💾 Save Changes", use_container_width=True):

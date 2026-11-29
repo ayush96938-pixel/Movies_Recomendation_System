@@ -58,7 +58,20 @@ def get_client_secret() -> str:
 
 
 def get_redirect_uri() -> str:
-    return _secret("REDIRECT_URI", DEFAULT_REDIRECT_URI)
+    explicit = _secret("REDIRECT_URI", "")
+    if explicit:
+        return explicit.rstrip("/")
+    try:
+        headers = st.context.headers
+        host = headers.get("host") or headers.get("x-forwarded-host")
+        if host:
+            proto = headers.get("x-forwarded-proto")
+            if not proto:
+                proto = "http" if host.startswith(("localhost", "127.0.0.1")) else "https"
+            return f"{proto}://{host}".rstrip("/")
+    except Exception:
+        pass
+    return DEFAULT_REDIRECT_URI.rstrip("/")
 
 
 def get_admin_emails() -> set[str]:
@@ -176,7 +189,7 @@ def render_login_screen() -> None:
                        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
                        font-size:2.8rem;font-weight:800;margin:0;letter-spacing:-0.5px;">CineMatch</h1>
             <p style="color:#CBD5E1;font-size:1.05rem;margin-top:0.4rem;font-weight:500;">
-                AI-Powered Movie Recommender
+                Absolute Cinema · +10,000 Aura Movie Recommender 🔥
             </p>
         </div>
         """,
@@ -204,7 +217,7 @@ def render_login_screen() -> None:
         # Prominent Official Google Sign-In Button
         st.markdown(
             f"""
-            <a href="{auth_url}" target="_self" style="
+            <a href="{auth_url}" target="_top" style="
                 display: flex;
                 align-items: center;
                 justify-content: center;
